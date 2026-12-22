@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENE LINK - 細菌突然変異研究所</title>
+
+<style>
+:root {
+    --bg: #071218;
+    --panel: #0d2028;
+    --panel2: #102a34;
+    --border: #27505c;
+    --text: #e5fbff;
+    --sub: #8eb7c0;
+    --green: #66ffb2;
+    --yellow: #ffe75c;
+    --red: #ff6978;
+    --blue: #63c7ff;
+    --purple: #ca83ff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family:
+        "Yu Gothic UI",
+        "Hiragino Kaku Gothic ProN",
+        system-ui,
+        sans-serif;
+    background:
+        radial-gradient(circle at top, #133441 0%, var(--bg) 50%);
+}
+
+button,
+select {
+    font: inherit;
+}
+
+button {
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 13px;
+    cursor: pointer;
+    background: linear-gradient(#183b46, #102730);
+    transition: 0.15s;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--green);
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+button.active {
+    color: #071218;
+    font-weight: bold;
+    border-color: var(--yellow);
+    background: var(--yellow);
+}
+
+button.danger {
+    border-color: #8f3942;
+    background: #3d1d24;
+}
+
+button.primary {
+    color: #02140c;
+    font-weight: 800;
+    border-color: var(--green);
+    background: linear-gradient(#74ffc0, #39cb86);
+}
+
+select {
+    width: 100%;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    outline: none;
+    background: #0b1b22;
+}
+
+option {
+    background: #0b1b22;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+.app {
+    width: min(1500px, 100%);
+    margin: auto;
+    padding: 18px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.title h1 {
+    margin-bottom: 4px;
+    color: var(--green);
+    font-size: clamp(22px, 4vw, 34px);
+    letter-spacing: 0.08em;
+}
+
+.title p {
+    margin: 0;
+    color: var(--sub);
+}
+
+.best-score {
+    min-width: 150px;
+    padding: 10px 16px;
+    text-align: center;
+    border: 1px solid var(--yellow);
+    border-radius: 12px;
+    background: rgba(255, 231, 92, 0.08);
+}
+
+.best-score strong {
+    display: block;
+    color: var(--yellow);
+    font-size: 24px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 260px minmax(500px, 1fr) 280px;
+    gap: 14px;
+}
+
+.panel {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    background: rgba(10, 28, 35, 0.94);
+    box-shadow: 0 14px 45px rgba(0, 0, 0, 0.24);
+}
+
+.panel h2 {
+    color: var(--green);
+    font-size: 18px;
+}
+
+.parent-box {
+    margin-bottom: 15px;
+    padding: 12px;
+    border: 1px solid #23444f;
+    border-radius: 10px;
+    background: #0b1b22;
+}
+
+.parent-box label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--sub);
+    font-size: 13px;
+}
+
+.bacteria-preview {
+    min-height: 80px;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 9px;
+    background: #07151b;
+}
+
+.germ-icon {
+    width: 45px;
+    height: 45px;
+    margin-right: 9px;
+    vertical-align: middle;
+    border: 4px solid currentColor;
+    border-radius: 55% 40% 58% 43%;
+    display: inline-grid;
+    place-items: center;
+    font-size: 20px;
+    box-shadow: 0 0 15px currentColor;
+}
+
+.small-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 8px;
+    color: var(--sub);
+    font-size: 12px;
+}
+
+.editor-panel {
+    padding: 12px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.resource {
+    margin-left: auto;
+    color: var(--yellow);
+    font-size: 13px;
+}
+
+.editor-wrap {
+    position: relative;
+    min-height: 590px;
+    overflow: hidden;
+    border: 4px solid var(--yellow);
+    border-radius: 8px;
+    background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        #081820;
+    background-size: 30px 30px;
+}
+
+.editor-label {
+    position: absolute;
+    z-index: 3;
+    top: 8px;
+    left: 10px;
+    color: var(--yellow);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+#geneCanvas {
+    display: block;
+    width: 100%;
+    height: 590px;
+    touch-action: none;
+    user-select: none;
+}
+
+.gene-line {
+    stroke: #68ddff;
+    stroke-width: 7;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 5px #3fc7ff);
+}
+
+.gene-line-bg {
+    stroke: #11323f;
+    stroke-width: 12;
+    stroke-linecap: round;
+}
+
+.node {
+    cursor: pointer;
+}
+
+.node circle,
+.node ellipse {
+    transition: 0.15s;
+}
+
+.node:hover circle,
+.node:hover ellipse {
+    stroke-width: 5;
+    filter: drop-shadow(0 0 8px currentColor);
+}
+
+.node.selected circle,
+.node.selected ellipse {
+    stroke: var(--yellow);
+    stroke-width: 6;
+    filter: drop-shadow(0 0 10px var(--yellow));
+}
+
+.node-label {
+    fill: #effcff;
+    font-size: 13px;
+    font-weight: bold;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.node-sub {
+    fill: #9bc3cc;
+    font-size: 10px;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.help {
+    margin: 10px 0 0;
+    color: var(--sub);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.stat-row {
+    margin-bottom: 14px;
+}
+
+.stat-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.stat-bar {
+    height: 12px;
+    overflow: hidden;
+    border: 1px solid #284b56;
+    border-radius: 99px;
+    background: #07151a;
+}
+
+.stat-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 0.25s;
+}
+
+.threat {
+    background: linear-gradient(90deg, #ff8b58, var(--red));
+}
+
+.rarity {
+    background: linear-gradient(90deg, #6aa9ff, var(--purple));
+}
+
+.resistance {
+    background: linear-gradient(90deg, #45d9ae, var(--green));
+}
+
+.complexity {
+    background: linear-gradient(90deg, #ffcf4e, var(--yellow));
+}
+
+.score-box {
+    margin: 16px 0;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid #365966;
+    border-radius: 10px;
+    background: #081920;
+}
+
+.score-box strong {
+    display: block;
+    color: var(--yellow);
+    font-size: 32px;
+}
+
+#validation {
+    min-height: 66px;
+    padding: 10px;
+    color: var(--sub);
+    border-radius: 9px;
+    background: #07161c;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#validation.ok {
+    color: var(--green);
+    border: 1px solid #278d63;
+}
+
+#validation.error {
+    color: #ff9ca6;
+    border: 1px solid #8c3b46;
+}
+
+.synthesize {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    font-size: 16px;
+}
+
+.collection {
+    grid-column: 1 / -1;
+}
+
+.collection-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+}
+
+.collection-card {
+    padding: 12px;
+    border: 1px solid #234750;
+    border-radius: 10px;
+    background: #091a21;
+}
+
+.collection-card.mutant {
+    border-color: #6a5a2a;
+    background: linear-gradient(135deg, #111f22, #231e10);
+}
+
+.collection-card strong {
+    color: var(--green);
+}
+
+.card-score {
+    float: right;
+    color: var(--yellow);
+    font-weight: bold;
+}
+
+.modal {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: none;
+    place-items: center;
+    padding: 20px;
+    background: rgba(0,0,0,.75);
+}
+
+.modal.open {
+    display: grid;
+}
+
+.modal-card {
+    width: min(470px, 100%);
+    padding: 25px;
+    text-align: center;
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    background: #0c2028;
+    box-shadow: 0 0 50px rgba(102,255,178,.18);
+}
+
+.mutant-visual {
+    width: 115px;
+    height: 95px;
+    margin: 12px auto 22px;
+    display: grid;
+    place-items: center;
+    color: var(--green);
+    border: 7px double currentColor;
+    border-radius: 55% 37% 60% 42%;
+    font-size: 46px;
+    box-shadow: 0 0 28px currentColor;
+    animation: pulse 1.7s infinite;
+}
+
+@keyframes pulse {
+    50% {
+        transform: scale(1.06) rotate(3deg);
+    }
+}
+
+.modal-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.modal-stats div {
+    padding: 9px;
+    border-radius: 8px;
+    background: #07161c;
+}
+
+@media (max-width: 1050px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .collection {
+        grid-column: auto;
+    }
+
+    .editor-wrap,
+    #geneCanvas {
+        min-height: 520px;
+        height: 520px;
+    }
+}
+
+@media (max-width: 600px) {
+    .app {
+        padding: 8px;
+    }
+
+    header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .resource {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+    <header>
+        <div class="title">
+            <h1>🧬 GENE LINK</h1>
+            <p>細菌突然変異研究所</p>
+        </div>
+
+        <div class="best-score">
+            最高評価
+            <strong id="bestScore">0</strong>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="panel">
+            <h2>🦠 親菌の選択</h2>
+
+            <div class="parent-box">
+                <label for="parentA">親菌 A</label>
+                <select id="parentA"></select>
+                <div class="bacteria-preview" id="previewA"></div>
+            </div>
+
+            <div class="parent-box">
+                <label for="parentB">親菌 B</label>
+                <select id="parentB"></select>
+                <div class="bacteria-preview" id="previewB"></div>
+            </div>
+
+            <button id="applyParents" class="primary" style="width:100%">
+                選択した親菌を設計に反映
+            </button>
+
+            <p class="help">
+                作成済みの突然変異個体も、次の親菌として使用できます。
+                親菌を変更すると設計図はリセットされます。
+            </p>
+        </section>
+
+        <section class="panel editor-panel">
+            <div class="toolbar">
+                <button id="addJunction">＋ 接合部を配置</button>
+                <button id="connectMode">⚡ 遺伝子線モード</button>
+                <button id="undoBtn">↩ 1つ戻す</button>
+                <button id="resetBtn" class="danger">設計リセット</button>
+
+                <div class="resource">
+                    接合部 <span id="junctionResource">0/5</span>
+                    ／ 遺伝子線 <span id="lineResource">0/12</span>
+                </div>
+            </div>
+
+            <div class="editor-wrap">
+                <div class="editor-label">
+                    黄色枠内がプレイヤーの設計エリアです
+                </div>
+                <svg id="geneCanvas" viewBox="0 0 800 590"></svg>
+            </div>
+
+            <p class="help">
+                ① 接合部を配置　
+                ② 遺伝子線モードを選択　
+                ③ つなぎたい2つのノードを順番にクリックしてください。<br>
+                接合部はドラッグで移動できます。各接合部に接続できる線は最大4本です。
+            </p>
+        </section>
+
+        <aside class="panel">
+            <h2>📊 予測ステータス</h2>
+
+            <div class="stat-row">
+                <div class="stat-head">
+                    <span>脅威度</span>
+                    <b id="threatValue">0</b>
+                </div>
+                <div class="stat-bar">
+                    <div id="threatBar" class="stat-fill threat"></div>
+                </div>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat-head">
+                    <span>希少度</span>
+                    <b id="rarityValue">0</b>
+                </div>
+                <div class="stat-bar">
+                    <div id="rarityBar" class="stat-fill rarity"></div>
+                </div>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat-head">
+                    <span>環境耐性</span>
+                    <b id="resistanceValue">0</b>
+                </div>
+                <div class="stat-bar">
+                    <div id="resistanceBar" class="stat-fill resistance"></div>
+                </div>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat-head">
+                    <span>構造複雑度</span>
+                    <b id="complexityValue">0</b>
+                </div>
+                <div class="stat-bar">
+                    <div id="complexityBar" class="stat-fill complexity"></div>
+                </div>
+            </div>
+
+            <div class="score-box">
+                総合評価
+                <strong id="totalScore">0</strong>
+                <span id="rankText">RANK F</span>
+            </div>
+
+            <div id="validation">
+                両方の親菌を突然変異個体へ接続してください。
+            </div>
+
+            <button id="synthesizeBtn" class="primary synthesize" disabled>
+                🧪 突然変異個体を生成
+            </button>
+        </aside>
+
+        <section class="panel collection">
+            <h2>🔬 菌コレクション</h2>
+            <div id="collectionList" class="collection-list"></div>
+        </section>
+    </main>
+</div>
+
+<div id="resultModal" class="modal">
+    <div class="modal-card">
+        <h2>突然変異成功</h2>
+        <div class="mutant-visual">🦠</div>
+        <h3 id="mutantName">新種菌</h3>
+
+        <div class="modal-stats">
+            <div>脅威度<br><b id="resultThreat">0</b></div>
+            <div>希少度<br><b id="resultRarity">0</b></div>
+            <div>環境耐性<br><b id="resultResistance">0</b></div>
+            <div>総合評価<br><b id="resultScore">0</b></div>
+        </div>
+
+        <button id="closeModal" class="primary">
+            コレクションに追加して続ける
+        </button>
+    </div>
+</div>
+
+<script>
+const svgNS = "http://www.w3.org/2000/svg";
+
+const bacteria = [
+    {
+        id: "b1",
+        name: "紅熱菌",
+        threat: 42,
+        rarity: 25,
+        resistance: 34,
+        color: "#ff6677",
+        generation: 0
+    },
+    {
+        id: "b2",
+        name: "蒼殻菌",
+        threat: 24,
+        rarity: 38,
+        resistance: 62,
+        color: "#5ecbff",
+        generation: 0
+    },
+    {
+        id: "b3",
+        name: "緑晶菌",
+        threat: 28,
+        rarity: 51,
+        resistance: 46,
+        color: "#67ffaf",
+        generation: 0
+    },
+    {
+        id: "b4",
+        name: "紫電菌",
+        threat: 58,
+        rarity: 44,
+        resistance: 20,
+        color: "#c985ff",
+        generation: 0
+    },
+    {
+        id: "b5",
+        name: "黄砂菌",
+        threat: 31,
+        rarity: 22,
+        resistance: 71,
+        color: "#ffe469",
+        generation: 0
+    }
+];
+
+const MAX_JUNCTIONS = 5;
+const MAX_LINES = 12;
+const MAX_DEGREE = 4;
+
+let parentAId = bacteria[0].id;
+let parentBId = bacteria[1].id;
+
+let nodes = [];
+let edges = [];
+let history = [];
+
+let mode = "none";
+let selectedNodeId = null;
+let nodeCounter = 0;
+let mutantCounter = 1;
+
+let dragState = null;
+let lastStats = null;
+let pendingMutant = null;
+
+const canvas = document.getElementById("geneCanvas");
+const parentASelect = document.getElementById("parentA");
+const parentBSelect = document.getElementById("parentB");
+
+function clamp(value, min = 0, max = 100) {
+    return Math.max(min, Math.min(max, Math.round(value)));
+}
+
+function getBacteria(id) {
+    return bacteria.find(item => item.id === id);
+}
+
+function saveHistory() {
+    history.push({
+        nodes: JSON.parse(JSON.stringify(nodes)),
+        edges: JSON.parse(JSON.stringify(edges))
+    });
+
+    if (history.length > 30) {
+        history.shift();
+    }
+}
+
+function initializeGraph() {
+    nodes = [
+        {
+            id: "parentA",
+            type: "bacteria",
+            role: "parentA",
+            x: 95,
+            y: 180,
+            fixed: true
+        },
+        {
+            id: "parentB",
+            type: "bacteria",
+            role: "parentB",
+            x: 95,
+            y: 420,
+            fixed: true
+        },
+        {
+            id: "output",
+            type: "bacteria",
+            role: "output",
+            x: 705,
+            y: 295,
+            fixed: true
+        }
+    ];
+
+    edges = [];
+    history = [];
+    mode = "none";
+    selectedNodeId = null;
+    refreshButtons();
+    render();
+}
+
+function populateSelects() {
+    const currentA = parentASelect.value || parentAId;
+    const currentB = parentBSelect.value || parentBId;
+
+    const options = bacteria.map(item => {
+        const generation = item.generation
+            ? ` 第${item.generation}世代`
+            : " 初期菌";
+
+        return `<option value="${item.id}">
+            ${item.name}（${generation}）
+        </option>`;
+    }).join("");
+
+    parentASelect.innerHTML = options;
+    parentBSelect.innerHTML = options;
+
+    parentASelect.value = bacteria.some(b => b.id === currentA)
+        ? currentA
+        : bacteria[0].id;
+
+    parentBSelect.value = bacteria.some(b => b.id === currentB)
+        ? currentB
+        : bacteria[1].id;
+
+    updateParentPreviews();
+}
+
+function updateParentPreviews() {
+    renderPreview(
+        "previewA",
+        getBacteria(parentASelect.value)
+    );
+
+    renderPreview(
+        "previewB",
+        getBacteria(parentBSelect.value)
+    );
+}
+
+function renderPreview(elementId, germ) {
+    const element = document.getElementById(elementId);
+
+    if (!germ) return;
+
+    element.innerHTML = `
+        <div>
+            <span class="germ-icon" style="color:${germ.color}">🦠</span>
+            <strong>${germ.name}</strong>
+        </div>
+        <div class="small-stats">
+            <span>脅威 ${germ.threat}</span>
+            <span>希少 ${germ.rarity}</span>
+            <span>耐性 ${germ.resistance}</span>
+            <span>世代 ${germ.generation}</span>
+        </div>
+    `;
+}
+
+function createSvgElement(tag, attributes = {}) {
+    const element = document.createElementNS(svgNS, tag);
+
+    for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, value);
+    }
+
+    return element;
+}
+
+function render() {
+    canvas.innerHTML = "";
+
+    drawDefs();
+
+    for (const edge of edges) {
+        drawEdge(edge);
+    }
+
+    for (const node of nodes) {
+        drawNode(node);
+    }
+
+    updateResources();
+    updateStats();
+}
+
+function drawDefs() {
+    const defs = createSvgElement("defs");
+
+    defs.innerHTML = `
+        <radialGradient id="junctionGradient">
+            <stop offset="0%" stop-color="#f5ffff"/>
+            <stop offset="40%" stop-color="#65dfff"/>
+            <stop offset="100%" stop-color="#174e62"/>
+        </radialGradient>
+
+        <radialGradient id="outputGradient">
+            <stop offset="0%" stop-color="#e6fff3"/>
+            <stop offset="45%" stop-color="#65ffb0"/>
+            <stop offset="100%" stop-color="#12633e"/>
+        </radialGradient>
+    `;
+
+    canvas.appendChild(defs);
+}
+
+function drawEdge(edge) {
+    const a = nodes.find(node => node.id === edge.a);
+    const b = nodes.find(node => node.id === edge.b);
+
+    if (!a || !b) return;
+
+    const background = createSvgElement("line", {
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+        class: "gene-line-bg"
+    });
+
+    const line = createSvgElement("line", {
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+        class: "gene-line"
+    });
+
+    canvas.appendChild(background);
+    canvas.appendChild(line);
+}
+
+function drawNode(node) {
+    const group = createSvgElement("g", {
+        class:
+            "node" +
+            (selectedNodeId === node.id ? " selected" : ""),
+        "data-id": node.id
+    });
+
+    if (node.type === "junction") {
+        const degree = getDegree(node.id);
+
+        const circle = createSvgElement("circle", {
+            cx: node.x,
+            cy: node.y,
+            r: 22,
+            fill: "url(#junctionGradient)",
+            stroke: "#a8f1ff",
+            "stroke-width": 3
+        });
+
+        group.appendChild(circle);
+
+        const label = createSvgElement("text", {
+            x: node.x,
+            y: node.y + 4,
+            class: "node-label"
+        });
+
+        label.textContent = degree + "/4";
+        group.appendChild(label);
+    } else {
+        const germ = node.role === "parentA"
+            ? getBacteria(parentAId)
+            : node.role === "parentB"
+                ? getBacteria(parentBId)
+                : null;
+
+        const color = germ ? germ.color : "#66ffb2";
+
+        const ellipse = createSvgElement("ellipse", {
+            cx: node.x,
+            cy: node.y,
+            rx: 61,
+            ry: 45,
+            fill:
+                node.role === "output"
+                    ? "url(#outputGradient)"
+                    : "#0e2730",
+            stroke: color,
+            "stroke-width": 4
+        });
+
+        group.style.color = color;
+        group.appendChild(ellipse);
+
+        const icon = createSvgElement("text", {
+            x: node.x,
+            y: node.y - 4,
+            class: "node-label",
+            style: "font-size:25px"
+        });
+
+        icon.textContent = "🦠";
+        group.appendChild(icon);
+
+        const name = createSvgElement("text", {
+            x: node.x,
+            y: node.y + 22,
+            class: "node-sub"
+        });
+
+        name.textContent = node.role === "output"
+            ? "突然変異個体"
+            : germ.name;
+
+        group.appendChild(name);
+    }
+
+    group.addEventListener("pointerdown", event => {
+        handleNodePointerDown(event, node);
+    });
+
+    group.addEventListener("click", event => {
+        event.stopPropagation();
+
+        if (dragState && dragState.moved) return;
+
+        handleNodeClick(node.id);
+    });
+
+    canvas.appendChild(group);
+}
+
+function getDegree(nodeId) {
+    return edges.filter(edge =>
+        edge.a === nodeId || edge.b === nodeId
+    ).length;
+}
+
+function handleNodeClick(nodeId) {
+    if (mode !== "connect") return;
+
+    if (!selectedNodeId) {
+        selectedNodeId = nodeId;
+        render();
+        return;
+    }
+
+    if (selectedNodeId === nodeId) {
+        selectedNodeId = null;
+        render();
+        return;
+    }
+
+    connectNodes(selectedNodeId, nodeId);
+    selectedNodeId = null;
+    render();
+}
+
+function connectNodes(a, b) {
+    if (edges.length >= MAX_LINES) {
+        alert("使用できる遺伝子線が不足しています。");
+        return;
+    }
+
+    const duplicated = edges.some(edge =>
+        (edge.a === a && edge.b === b) ||
+        (edge.a === b && edge.b === a)
+    );
+
+    if (duplicated) {
+        alert("その2点はすでに接続されています。");
+        return;
+    }
+
+    const nodeA = nodes.find(node => node.id === a);
+    const nodeB = nodes.find(node => node.id === b);
+
+    if (
+        nodeA.type === "junction" &&
+        getDegree(a) >= MAX_DEGREE
+    ) {
+        alert("この接合部には4本までしか接続できません。");
+        return;
+    }
+
+    if (
+        nodeB.type === "junction" &&
+        getDegree(b) >= MAX_DEGREE
+    ) {
+        alert("この接合部には4本までしか接続できません。");
+        return;
+    }
+
+    saveHistory();
+    edges.push({
+        id: "edge_" + Date.now() + "_" + Math.random(),
+        a,
+        b
+    });
+}
+
+function addJunction(x, y) {
+    const count = nodes.filter(
+        node => node.type === "junction"
+    ).length;
+
+    if (count >= MAX_JUNCTIONS) {
+        alert("使用できる接合部が不足しています。");
+        return;
+    }
+
+    saveHistory();
+
+    nodes.push({
+        id: "junction_" + (++nodeCounter),
+        type: "junction",
+        x: clamp(x, 35, 765),
+        y: clamp(y, 55, 555),
+        fixed: false
+    });
+
+    mode = "none";
+    refreshButtons();
+    render();
+}
+
+function handleNodePointerDown(event, node) {
+    if (node.fixed || mode === "connect") return;
+
+    event.preventDefault();
+
+    dragState = {
+        nodeId: node.id,
+        startX: event.clientX,
+        startY: event.clientY,
+        originalX: node.x,
+        originalY: node.y,
+        historySaved: false,
+        moved: false
+    };
+
+    canvas.setPointerCapture(event.pointerId);
+}
+
+canvas.addEventListener("pointermove", event => {
+    if (!dragState) return;
+
+    const dx = (
+        event.clientX - dragState.startX
+    ) * 800 / canvas.getBoundingClientRect().width;
+
+    const dy = (
+        event.clientY - dragState.startY
+    ) * 590 / canvas.getBoundingClientRect().height;
+
+    if (Math.abs(dx) + Math.abs(dy) > 3) {
+        dragState.moved = true;
+    }
+
+    if (!dragState.historySaved && dragState.moved) {
+        saveHistory();
+        dragState.historySaved = true;
+    }
+
+    const node = nodes.find(
+        item => item.id === dragState.nodeId
+    );
+
+    if (!node) return;
+
+    node.x = clamp(dragState.originalX + dx, 35, 765);
+    node.y = clamp(dragState.originalY + dy, 55, 555);
+
+    render();
+});
+
+canvas.addEventListener("pointerup", () => {
+    if (!dragState) return;
+
+    const state = dragState;
+
+    setTimeout(() => {
+        if (dragState === state) {
+            dragState = null;
+        }
+    }, 0);
+});
+
+canvas.addEventListener("click", event => {
+    if (mode !== "place") return;
+
+    const point = getSvgPoint(event);
+    addJunction(point.x, point.y);
+});
+
+function getSvgPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) * 800 / rect.width,
+        y: (event.clientY - rect.top) * 590 / rect.height
+    };
+}
+
+function buildAdjacency() {
+    const adjacency = new Map();
+
+    nodes.forEach(node => adjacency.set(node.id, []));
+
+    edges.forEach(edge => {
+        adjacency.get(edge.a)?.push(edge.b);
+        adjacency.get(edge.b)?.push(edge.a);
+    });
+
+    return adjacency;
+}
+
+function hasPath(start, goal) {
+    const adjacency = buildAdjacency();
+    const visited = new Set([start]);
+    const queue = [start];
+
+    while (queue.length) {
+        const current = queue.shift();
+
+        if (current === goal) return true;
+
+        for (const next of adjacency.get(current) || []) {
+            if (!visited.has(next)) {
+                visited.add(next);
+                queue.push(next);
+            }
+        }
+    }
+
+    return false;
+}
+
+function shortestPathLength(start, goal) {
+    const adjacency = buildAdjacency();
+    const visited = new Set([start]);
+    const queue = [{ id: start, distance: 0 }];
+
+    while (queue.length) {
+        const current = queue.shift();
+
+        if (current.id === goal) {
+            return current.distance;
+        }
+
+        for (const next of adjacency.get(current.id) || []) {
+            if (!visited.has(next)) {
+                visited.add(next);
+                queue.push({
+                    id: next,
+                    distance: current.distance + 1
+                });
+            }
+        }
+    }
+
+    return 0;
+}
+
+function calculateCycleCount() {
+    const connectedNodes = new Set();
+
+    edges.forEach(edge => {
+        connectedNodes.add(edge.a);
+        connectedNodes.add(edge.b);
+    });
+
+    if (connectedNodes.size === 0) return 0;
+
+    const adjacency = buildAdjacency();
+    const visited = new Set();
+    let components = 0;
+
+    for (const id of connectedNodes) {
+        if (visited.has(id)) continue;
+
+        components++;
+        const stack = [id];
+        visited.add(id);
+
+        while (stack.length) {
+            const current = stack.pop();
+
+            for (const next of adjacency.get(current) || []) {
+                if (
+                    connectedNodes.has(next) &&
+                    !visited.has(next)
+                ) {
+                    visited.add(next);
+                    stack.push(next);
+                }
+            }
+        }
+    }
+
+    return Math.max(
+        0,
+        edges.length - connectedNodes.size + components
+    );
+}
+
+function calculateStats() {
+    const parentA = getBacteria(parentAId);
+    const parentB = getBacteria(parentBId);
+
+    const junctionCount = nodes.filter(
+        node => node.type === "junction"
+    ).length;
+
+    const lineCount = edges.length;
+    const cycleCount = calculateCycleCount();
+
+    const branchCount = nodes
+        .filter(node => node.type === "junction")
+        .reduce((total, node) => {
+            const degree = getDegree(node.id);
+            return total + Math.max(0, degree - 2);
+        }, 0);
+
+    const connectedA = hasPath("parentA", "output");
+    const connectedB = hasPath("parentB", "output");
+
+    const pathA = connectedA
+        ? shortestPathLength("parentA", "output")
+        : 0;
+
+    const pathB = connectedB
+        ? shortestPathLength("parentB", "output")
+        : 0;
+
+    const valid = connectedA && connectedB;
+
+    const structureBonus =
+        lineCount * 2.3 +
+        junctionCount * 3.5 +
+        branchCount * 5 +
+        cycleCount * 10 +
+        (valid ? 8 : 0);
+
+    const complexity = clamp(
+        lineCount * 5 +
+        junctionCount * 8 +
+        branchCount * 7 +
+        cycleCount * 14 +
+        Math.max(0, pathA + pathB - 4) * 3
+    );
+
+    const threat = clamp(
+        (parentA.threat + parentB.threat) / 2 +
+        structureBonus * 0.56 +
+        branchCount * 2
+    );
+
+    const rarity = clamp(
+        (parentA.rarity + parentB.rarity) / 2 +
+        structureBonus * 0.65 +
+        cycleCount * 5 +
+        Math.abs(pathA - pathB)
+    );
+
+    const resistance = clamp(
+        (parentA.resistance + parentB.resistance) / 2 +
+        structureBonus * 0.48 +
+        junctionCount * 1.5 +
+        Math.min(pathA, pathB)
+    );
+
+    const total = valid
+        ? Math.round(
+            threat * 0.34 +
+            rarity * 0.31 +
+            resistance * 0.35 +
+            complexity * 0.25
+        )
+        : Math.round(
+            (threat + rarity + resistance) / 6
+        );
+
+    return {
+        threat,
+        rarity,
+        resistance,
+        complexity,
+        total,
+        valid,
+        connectedA,
+        connectedB,
+        junctionCount,
+        lineCount,
+        cycleCount,
+        branchCount,
+        pathA,
+        pathB
+    };
+}
+
+function updateStats() {
+    lastStats = calculateStats();
+
+    updateStat("threat", lastStats.threat);
+    updateStat("rarity", lastStats.rarity);
+    updateStat("resistance", lastStats.resistance);
+    updateStat("complexity", lastStats.complexity);
+
+    document.getElementById("totalScore").textContent =
+        lastStats.total;
+
+    document.getElementById("rankText").textContent =
+        "RANK " + getRank(lastStats.total);
+
+    const validation = document.getElementById("validation");
+
+    if (lastStats.valid) {
+        validation.className = "ok";
+        validation.innerHTML = `
+            ✅ 遺伝子経路が成立しています。<br>
+            分岐 ${lastStats.branchCount} ／
+            ループ ${lastStats.cycleCount} ／
+            経路長 ${lastStats.pathA + lastStats.pathB}
+        `;
+    } else {
+        validation.className = "error";
+
+        const missing = [];
+
+        if (!lastStats.connectedA) missing.push("親菌A");
+        if (!lastStats.connectedB) missing.push("親菌B");
+
+        validation.innerHTML = `
+            ⚠ ${missing.join("と")}を突然変異個体へ
+            接続してください。
+        `;
+    }
+
+    document.getElementById("synthesizeBtn").disabled =
+        !lastStats.valid;
+}
+
+function updateStat(name, value) {
+    document.getElementById(name + "Value").textContent =
+        value;
+
+    document.getElementById(name + "Bar").style.width =
+        value + "%";
+}
+
+function getRank(score) {
+    if (score >= 105) return "SS";
+    if (score >= 90) return "S";
+    if (score >= 75) return "A";
+    if (score >= 60) return "B";
+    if (score >= 45) return "C";
+    if (score >= 30) return "D";
+    return "F";
+}
+
+function updateResources() {
+    const junctionCount = nodes.filter(
+        node => node.type === "junction"
+    ).length;
+
+    document.getElementById("junctionResource").textContent =
+        `${junctionCount}/${MAX_JUNCTIONS}`;
+
+    document.getElementById("lineResource").textContent =
+        `${edges.length}/${MAX_LINES}`;
+}
+
+function refreshButtons() {
+    document.getElementById("addJunction")
+        .classList.toggle("active", mode === "place");
+
+    document.getElementById("connectMode")
+        .classList.toggle("active", mode === "connect");
+}
+
+function renderCollection() {
+    const list = document.getElementById("collectionList");
+
+    list.innerHTML = bacteria.map(germ => {
+        const score = Math.round(
+            (germ.threat + germ.rarity + germ.resistance) / 3
+        );
+
+        return `
+            <div class="collection-card ${
+                germ.generation ? "mutant" : ""
+            }">
+                <span class="card-score">${score}</span>
+                <div style="color:${germ.color};font-size:28px">
+                    🦠
+                </div>
+                <strong>${germ.name}</strong>
+                <div class="small-stats">
+                    <span>脅威 ${germ.threat}</span>
+                    <span>希少 ${germ.rarity}</span>
+                    <span>耐性 ${germ.resistance}</span>
+                    <span>第${germ.generation}世代</span>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function synthesize() {
+    if (!lastStats.valid) return;
+
+    const parentA = getBacteria(parentAId);
+    const parentB = getBacteria(parentBId);
+
+    const namePartsA = parentA.name.replace("菌", "");
+    const namePartsB = parentB.name.replace("菌", "");
+
+    const generation =
+        Math.max(parentA.generation, parentB.generation) + 1;
+
+    const name =
+        namePartsA.charAt(0) +
+        namePartsB.charAt(namePartsB.length - 1) +
+        "変異菌-" +
+        String(mutantCounter).padStart(2, "0");
+
+    const colors = [
+        "#78ffbd",
+        "#ffd65e",
+        "#ff7da9",
+        "#8ae2ff",
+        "#d398ff"
+    ];
+
+    pendingMutant = {
+        id: "mutant_" + Date.now(),
+        name,
+        threat: lastStats.threat,
+        rarity: lastStats.rarity,
+        resistance: lastStats.resistance,
+        color: colors[mutantCounter % colors.length],
+        generation,
+        score: lastStats.total
+    };
+
+    mutantCounter++;
+
+    document.getElementById("mutantName").textContent =
+        pendingMutant.name;
+
+    document.getElementById("resultThreat").textContent =
+        pendingMutant.threat;
+
+    document.getElementById("resultRarity").textContent =
+        pendingMutant.rarity;
+
+    document.getElementById("resultResistance").textContent =
+        pendingMutant.resistance;
+
+    document.getElementById("resultScore").textContent =
+        pendingMutant.score + " / " + getRank(pendingMutant.score);
+
+    document.querySelector(".mutant-visual").style.color =
+        pendingMutant.color;
+
+    document.getElementById("resultModal")
+        .classList.add("open");
+}
+
+function registerMutant() {
+    if (!pendingMutant) return;
+
+    bacteria.push({
+        id: pendingMutant.id,
+        name: pendingMutant.name,
+        threat: pendingMutant.threat,
+        rarity: pendingMutant.rarity,
+        resistance: pendingMutant.resistance,
+        color: pendingMutant.color,
+        generation: pendingMutant.generation
+    });
+
+    const currentBest = Number(
+        localStorage.getItem("geneLinkBest") || 0
+    );
+
+    if (pendingMutant.score > currentBest) {
+        localStorage.setItem(
+            "geneLinkBest",
+            pendingMutant.score
+        );
+
+        document.getElementById("bestScore").textContent =
+            pendingMutant.score;
+    }
+
+    document.getElementById("resultModal")
+        .classList.remove("open");
+
+    populateSelects();
+    renderCollection();
+
+    parentASelect.value = pendingMutant.id;
+    parentBSelect.value = parentAId;
+    updateParentPreviews();
+
+    pendingMutant = null;
+}
+
+document.getElementById("addJunction")
+    .addEventListener("click", () => {
+        mode = mode === "place" ? "none" : "place";
+        selectedNodeId = null;
+        refreshButtons();
+        render();
+    });
+
+document.getElementById("connectMode")
+    .addEventListener("click", () => {
+        mode = mode === "connect" ? "none" : "connect";
+        selectedNodeId = null;
+        refreshButtons();
+        render();
+    });
+
+document.getElementById("undoBtn")
+    .addEventListener("click", () => {
+        const previous = history.pop();
+
+        if (!previous) return;
+
+        nodes = previous.nodes;
+        edges = previous.edges;
+        selectedNodeId = null;
+        render();
+    });
+
+document.getElementById("resetBtn")
+    .addEventListener("click", () => {
+        if (
+            edges.length > 0 ||
+            nodes.some(node => node.type === "junction")
+        ) {
+            const accepted = confirm(
+                "現在の設計をすべてリセットしますか？"
+            );
+
+            if (!accepted) return;
+        }
+
+        initializeGraph();
+    });
+
+document.getElementById("applyParents")
+    .addEventListener("click", () => {
+        if (parentASelect.value === parentBSelect.value) {
+            alert("異なる2種類の菌を選択してください。");
+            return;
+        }
+
+        parentAId = parentASelect.value;
+        parentBId = parentBSelect.value;
+        initializeGraph();
+    });
+
+parentASelect.addEventListener(
+    "change",
+    updateParentPreviews
+);
+
+parentBSelect.addEventListener(
+    "change",
+    updateParentPreviews
+);
+
+document.getElementById("synthesizeBtn")
+    .addEventListener("click", synthesize);
+
+document.getElementById("closeModal")
+    .addEventListener("click", registerMutant);
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        mode = "none";
+        selectedNodeId = null;
+        refreshButtons();
+        render();
+    }
+
+    if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "z"
+    ) {
+        event.preventDefault();
+        document.getElementById("undoBtn").click();
+    }
+});
+
+document.getElementById("bestScore").textContent =
+    localStorage.getItem("geneLinkBest") || 0;
+
+populateSelects();
+renderCollection();
+initializeGraph();
+</script>
+</body>
+</html>

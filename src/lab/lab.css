@@ -1,0 +1,600 @@
+/* GENE LINK(オリジナル菌の作成ページ)のスタイル。元の saikin-sekusei (1).html を .gene-lab 配下に閉じ込めたもの。 */
+.gene-lab {
+    --bg: #071218;
+    --panel: #0d2028;
+    --panel2: #102a34;
+    --border: #27505c;
+    --text: #e5fbff;
+    --sub: #8eb7c0;
+    --green: #66ffb2;
+    --yellow: #ffe75c;
+    --red: #ff6978;
+    --blue: #63c7ff;
+    --purple: #ca83ff;
+}
+.gene-lab, .gene-lab * {
+    box-sizing: border-box;
+}
+.gene-lab {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family:
+        "Yu Gothic UI",
+        "Hiragino Kaku Gothic ProN",
+        system-ui,
+        sans-serif;
+    background:
+        radial-gradient(circle at top, #133441 0%, var(--bg) 50%);
+}
+.gene-lab button,
+.gene-lab select {
+    font: inherit;
+}
+.gene-lab button {
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 13px;
+    cursor: pointer;
+    background: linear-gradient(#183b46, #102730);
+    transition: 0.15s;
+}
+.gene-lab button:hover:not(:disabled) {
+    border-color: var(--green);
+    transform: translateY(-1px);
+}
+.gene-lab button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.gene-lab button.active {
+    color: #071218;
+    font-weight: bold;
+    border-color: var(--yellow);
+    background: var(--yellow);
+}
+.gene-lab button.danger {
+    border-color: #8f3942;
+    background: #3d1d24;
+}
+.gene-lab button.primary {
+    color: #02140c;
+    font-weight: 800;
+    border-color: var(--green);
+    background: linear-gradient(#74ffc0, #39cb86);
+}
+.gene-lab select {
+    width: 100%;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    outline: none;
+    background: #0b1b22;
+}
+.gene-lab option {
+    background: #0b1b22;
+}
+.gene-lab h1,
+.gene-lab h2,
+.gene-lab h3,
+.gene-lab p {
+    margin-top: 0;
+}
+.gene-lab .app {
+    width: min(1500px, 100%);
+    margin: auto;
+    padding: 18px;
+}
+.gene-lab header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+.gene-lab .title h1 {
+    margin-bottom: 4px;
+    color: var(--green);
+    font-size: clamp(22px, 4vw, 34px);
+    letter-spacing: 0.08em;
+}
+.gene-lab .title p {
+    margin: 0;
+    color: var(--sub);
+}
+.gene-lab .best-score {
+    min-width: 150px;
+    padding: 10px 16px;
+    text-align: center;
+    border: 1px solid var(--yellow);
+    border-radius: 12px;
+    background: rgba(255, 231, 92, 0.08);
+}
+.gene-lab .best-score strong {
+    display: block;
+    color: var(--yellow);
+    font-size: 24px;
+}
+.gene-lab .layout {
+    display: grid;
+    grid-template-columns: 260px minmax(500px, 1fr) 280px;
+    gap: 14px;
+}
+.gene-lab .panel {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    background: rgba(10, 28, 35, 0.94);
+    box-shadow: 0 14px 45px rgba(0, 0, 0, 0.24);
+}
+.gene-lab .panel h2 {
+    color: var(--green);
+    font-size: 18px;
+}
+.gene-lab .parent-box {
+    margin-bottom: 15px;
+    padding: 12px;
+    border: 1px solid #23444f;
+    border-radius: 10px;
+    background: #0b1b22;
+}
+.gene-lab .parent-box label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--sub);
+    font-size: 13px;
+}
+.gene-lab .bacteria-preview {
+    min-height: 80px;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 9px;
+    background: #07151b;
+}
+.gene-lab .germ-icon {
+    width: 45px;
+    height: 45px;
+    margin-right: 9px;
+    vertical-align: middle;
+    border: 4px solid currentColor;
+    border-radius: 55% 40% 58% 43%;
+    display: inline-grid;
+    place-items: center;
+    font-size: 20px;
+    box-shadow: 0 0 15px currentColor;
+}
+.gene-lab .small-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 8px;
+    color: var(--sub);
+    font-size: 12px;
+}
+.gene-lab .editor-panel {
+    padding: 12px;
+}
+.gene-lab .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.gene-lab .resource {
+    margin-left: auto;
+    color: var(--yellow);
+    font-size: 13px;
+}
+.gene-lab .editor-wrap {
+    position: relative;
+    min-height: 590px;
+    overflow: hidden;
+    border: 4px solid var(--yellow);
+    border-radius: 8px;
+    background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        #081820;
+    background-size: 30px 30px;
+}
+.gene-lab .editor-label {
+    position: absolute;
+    z-index: 3;
+    top: 8px;
+    left: 10px;
+    color: var(--yellow);
+    font-size: 12px;
+    pointer-events: none;
+}
+.gene-lab #geneCanvas {
+    display: block;
+    width: 100%;
+    height: 590px;
+    touch-action: none;
+    user-select: none;
+}
+.gene-lab .gene-line {
+    stroke: #68ddff;
+    stroke-width: 7;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 5px #3fc7ff);
+}
+.gene-lab .gene-line-bg {
+    stroke: #11323f;
+    stroke-width: 12;
+    stroke-linecap: round;
+}
+.gene-lab .node {
+    cursor: pointer;
+}
+.gene-lab .node circle,
+.gene-lab .node ellipse {
+    transition: 0.15s;
+}
+.gene-lab .node:hover circle,
+.gene-lab .node:hover ellipse {
+    stroke-width: 5;
+    filter: drop-shadow(0 0 8px currentColor);
+}
+.gene-lab .node.selected circle,
+.gene-lab .node.selected ellipse {
+    stroke: var(--yellow);
+    stroke-width: 6;
+    filter: drop-shadow(0 0 10px var(--yellow));
+}
+.gene-lab .node-label {
+    fill: #effcff;
+    font-size: 13px;
+    font-weight: bold;
+    text-anchor: middle;
+    pointer-events: none;
+}
+.gene-lab .node-sub {
+    fill: #9bc3cc;
+    font-size: 10px;
+    text-anchor: middle;
+    pointer-events: none;
+}
+.gene-lab .help {
+    margin: 10px 0 0;
+    color: var(--sub);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.gene-lab .stat-row {
+    margin-bottom: 14px;
+}
+.gene-lab .stat-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+.gene-lab .stat-bar {
+    height: 12px;
+    overflow: hidden;
+    border: 1px solid #284b56;
+    border-radius: 99px;
+    background: #07151a;
+}
+.gene-lab .stat-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 0.25s;
+}
+.gene-lab .threat {
+    background: linear-gradient(90deg, #ff8b58, var(--red));
+}
+.gene-lab .rarity {
+    background: linear-gradient(90deg, #6aa9ff, var(--purple));
+}
+.gene-lab .resistance {
+    background: linear-gradient(90deg, #45d9ae, var(--green));
+}
+.gene-lab .complexity {
+    background: linear-gradient(90deg, #ffcf4e, var(--yellow));
+}
+.gene-lab .score-box {
+    margin: 16px 0;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid #365966;
+    border-radius: 10px;
+    background: #081920;
+}
+.gene-lab .score-box strong {
+    display: block;
+    color: var(--yellow);
+    font-size: 32px;
+}
+.gene-lab #validation {
+    min-height: 66px;
+    padding: 10px;
+    color: var(--sub);
+    border-radius: 9px;
+    background: #07161c;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.gene-lab #validation.ok {
+    color: var(--green);
+    border: 1px solid #278d63;
+}
+.gene-lab #validation.error {
+    color: #ff9ca6;
+    border: 1px solid #8c3b46;
+}
+.gene-lab .synthesize {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    font-size: 16px;
+}
+.gene-lab .collection {
+    grid-column: 1 / -1;
+}
+.gene-lab .collection-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+}
+.gene-lab .collection-card {
+    padding: 12px;
+    border: 1px solid #234750;
+    border-radius: 10px;
+    background: #091a21;
+}
+.gene-lab .collection-card.mutant {
+    border-color: #6a5a2a;
+    background: linear-gradient(135deg, #111f22, #231e10);
+}
+.gene-lab .collection-card strong {
+    color: var(--green);
+}
+.gene-lab .card-score {
+    float: right;
+    color: var(--yellow);
+    font-weight: bold;
+}
+.gene-lab .modal {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: none;
+    place-items: center;
+    padding: 20px;
+    background: rgba(0,0,0,.75);
+}
+.gene-lab .modal.open {
+    display: grid;
+}
+.gene-lab .modal-card {
+    width: min(470px, 100%);
+    padding: 25px;
+    text-align: center;
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    background: #0c2028;
+    box-shadow: 0 0 50px rgba(102,255,178,.18);
+}
+.gene-lab .mutant-visual {
+    width: 115px;
+    height: 95px;
+    margin: 12px auto 22px;
+    display: grid;
+    place-items: center;
+    color: var(--green);
+    border: 7px double currentColor;
+    border-radius: 55% 37% 60% 42%;
+    font-size: 46px;
+    box-shadow: 0 0 28px currentColor;
+    animation: pulse 1.7s infinite;
+}
+@keyframes pulse {
+    50% {
+        transform: scale(1.06) rotate(3deg);
+    }
+}
+.gene-lab .modal-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 15px 0;
+}
+.gene-lab .modal-stats div {
+    padding: 9px;
+    border-radius: 8px;
+    background: #07161c;
+}
+@media (max-width: 1050px) {
+  .gene-lab .layout {
+          grid-template-columns: 1fr;
+      }
+  .gene-lab .collection {
+          grid-column: auto;
+      }
+  .gene-lab .editor-wrap,
+.gene-lab #geneCanvas {
+          min-height: 520px;
+          height: 520px;
+      }
+}
+@media (max-width: 600px) {
+  .gene-lab .app {
+          padding: 8px;
+      }
+  .gene-lab header {
+          align-items: flex-start;
+          flex-direction: column;
+      }
+  .gene-lab .resource {
+          width: 100%;
+          margin-left: 0;
+      }
+}
+
+/* ---- React 版で追加した部分 ---- */
+body.on-lab { padding: 0; background: #071218; }
+.gene-lab h1, .gene-lab h2, .gene-lab h3 {
+    font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: initial;
+}
+.gene-lab h1 { letter-spacing: 0.08em; }
+.gene-lab h3 { font-size: 18px; }
+.gene-lab input { font: inherit; }
+
+.gene-lab .back-btn {
+    margin-bottom: 8px;
+    padding: 5px 12px;
+    font-size: 13px;
+}
+.gene-lab .lab-story {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--yellow);
+    border-radius: 12px;
+    background: rgba(255, 231, 92, 0.07);
+    font-size: 13px;
+    color: var(--sub);
+}
+.gene-lab .lab-story b { color: var(--yellow); }
+.gene-lab .notice {
+    min-height: 2.4em;
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    color: #ff9ca6;
+    font-size: 13px;
+}
+.gene-lab .notice button { padding: 4px 12px; font-size: 13px; }
+.gene-lab .card-start { width: 100%; margin-top: 10px; padding: 7px 10px; font-size: 13px; }
+.gene-lab .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+.gene-lab .start-card { text-align: left; }
+.gene-lab .start-card h2 { text-align: center; color: var(--green); }
+.gene-lab .start-card .mutant-visual { margin-inline: auto; }
+.gene-lab .start-field {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    color: var(--sub);
+    font-size: 13px;
+}
+.gene-lab .start-field legend { padding: 0; margin-bottom: 4px; }
+.gene-lab .start-field input[type=text],
+.gene-lab .start-field input:not([type]) {
+    width: 100%;
+    padding: 9px 10px;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #0b1b22;
+}
+.gene-lab .start-field label { display: flex; gap: 8px; align-items: center; color: var(--text); }
+.gene-lab .start-field input[type=radio] { accent-color: var(--green); }
+.gene-lab button:focus-visible, .gene-lab select:focus-visible, .gene-lab input:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+}
+
+/* スマホ: 設計エリアを小さくしすぎず、枠内で横にスクロールできるようにする。ノードは指でつかめるようにする */
+@media (max-width: 600px) {
+    .gene-lab .editor-wrap { min-height: 0; overflow-x: auto; overflow-y: hidden; }
+    .gene-lab #geneCanvas { min-width: 580px; min-height: 0; height: auto; aspect-ratio: 800 / 590; touch-action: pan-x pan-y; }
+    .gene-lab .node { touch-action: none; }
+}
+.gene-lab .layout > * { min-width: 0; }
+
+/* ---- 研究ノートの質感に揃える(色・角・影) ---- */
+.gene-lab {
+    --bg: #14110d; --panel: #1c1812; --panel2: #262119; --border: #3d3629; --text: #ebe3d0; --sub: #a69c86;
+    --green: #9db04a; --yellow: #d4a23a; --red: #c4533f; --blue: #6e9bb0; --purple: #8c7ab0;
+    background: radial-gradient(ellipse at 50% -10%, rgba(157, 176, 74, 0.08), transparent 60%), #14110d;
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+.gene-lab h1, .gene-lab h2, .gene-lab h3 { font-family: "Shippori Mincho B1", "Yu Mincho", serif; font-weight: 800; letter-spacing: 0; }
+.gene-lab .title h1 { letter-spacing: 0.04em; }
+.gene-lab button { background: #262119; border-radius: 2px; border-color: #3d3629; box-shadow: none; transition: 0.12s; }
+.gene-lab button:hover:not(:disabled) { border-color: var(--green); transform: none; }
+.gene-lab button.active { background: var(--yellow); border-color: var(--yellow); color: #1a1405; }
+.gene-lab button.danger { background: #3a1d17; border-color: #7d3a2d; }
+.gene-lab button.primary { background: var(--green); border-color: var(--green); color: #1a1d0a; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.45); }
+.gene-lab select, .gene-lab .start-field input:not([type]) { border-radius: 2px; background: #1a1610; }
+.gene-lab .panel { border-radius: 2px; background: rgba(28, 24, 18, 0.95); box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.4); }
+.gene-lab .parent-box, .gene-lab .bacteria-preview, .gene-lab .collection-card, .gene-lab #validation, .gene-lab .score-box, .gene-lab .modal-stats div { border-radius: 2px; background: #1a1610; }
+.gene-lab .editor-wrap {
+    border-radius: 2px; border: 3px solid var(--yellow);
+    background: linear-gradient(rgba(214, 200, 160, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(214, 200, 160, .035) 1px, transparent 1px), #17140c;
+    background-size: 30px 30px;
+}
+.gene-lab .gene-line { stroke: var(--green); filter: none; stroke-width: 5; }
+.gene-lab .gene-line-bg { stroke: #26301a; stroke-width: 10; }
+.gene-lab .node:hover circle, .gene-lab .node:hover ellipse { filter: none; }
+.gene-lab .node.selected circle, .gene-lab .node.selected ellipse { filter: none; }
+.gene-lab .stat-fill.threat { background: var(--red); }
+.gene-lab .stat-fill.rarity { background: var(--purple); }
+.gene-lab .stat-fill.resistance { background: var(--green); }
+.gene-lab .stat-fill.complexity { background: var(--yellow); }
+.gene-lab .germ-icon { border-radius: 52% 44% 56% 46%; box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.35); background: currentColor; opacity: 0.9; }
+.gene-lab .germ-icon.big { width: 34px; height: 30px; margin: 0 0 6px; display: block; }
+.gene-lab .mutant-visual { border: 0; border-radius: 55% 40% 58% 43%; background: radial-gradient(circle at 35% 32%, color-mix(in srgb, currentColor 100%, #fff 20%), currentColor 55%, color-mix(in srgb, currentColor 50%, #000)); box-shadow: inset -10px -12px 20px rgba(0, 0, 0, 0.4); animation: pulse 3.4s ease-in-out infinite; }
+.gene-lab .modal-card { border-radius: 2px; border: 0; background: #e6dcc3; color: #2a241a; box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); }
+.gene-lab .modal-card h2, .gene-lab .modal-card h3, .gene-lab .start-card h2 { color: #2a241a; }
+.gene-lab .modal-card .modal-stats div { background: rgba(0, 0, 0, 0.08); }
+.gene-lab .modal-card button { background: #fffaf0; color: #2a241a; border-color: #bdb08c; }
+.gene-lab .modal-card button.primary { background: #4d6a1c; color: #fff; border-color: #4d6a1c; }
+.gene-lab .start-field, .gene-lab .start-field label { color: #3b3426; }
+.gene-lab .start-field input:not([type]) { background: #fffaf0; color: #2a241a; border-color: #bdb08c; }
+.gene-lab .start-card .help { color: #5b5240; }
+.gene-lab .lab-story { border-radius: 2px; border-left-width: 5px; }
+.gene-lab .best-score { border-radius: 2px; }
+
+/* ---- 通知 ---- */
+.gene-lab .lab-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: grid; gap: 8px; }
+.gene-lab .toast { padding: 10px 16px; background: #e9dfc6; color: #241e14; border-left: 6px solid var(--green); box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.45); font-weight: 700; font-size: 14px; }
+
+/* 遺伝子線の種類(A・B・C)と、設計のしくみ */
+.gene-lab .line-btn { display: inline-grid; gap: 0; text-align: left; line-height: 1.25; }
+.gene-lab .line-btn small { font-size: 11px; opacity: .8; }
+.gene-lab .line-btn.t-A { border-color: #ff6a5c; } .gene-lab .line-btn.t-B { border-color: #5ecbff; } .gene-lab .line-btn.t-C { border-color: #8be26a; }
+.gene-lab .line-btn.active.t-A { background: rgba(255,106,92,.22); } .gene-lab .line-btn.active.t-B { background: rgba(94,203,255,.22); } .gene-lab .line-btn.active.t-C { background: rgba(139,226,106,.22); }
+.gene-lab .edge { cursor: pointer; }
+.gene-lab .edge-tag { fill: #0e2730; stroke-width: 2; }
+.gene-lab .edge-letter { font: 800 13px "IBM Plex Mono", monospace; text-anchor: middle; pointer-events: none; }
+.gene-lab .seq-panel { grid-column: 1 / -1; }
+.gene-lab .design-guide h2 small { font-weight: 400; font-size: 12px; color: var(--sub); margin-left: 8px; }
+/* チップの一覧。カーソルかフォーカスを合わせたものの説明が、一覧のすぐ下に出る */
+.gene-lab .tip-list { position: relative; list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.gene-lab .tip-list li { padding: 4px 10px; border: 1px solid #3d3629; border-radius: 2px; background: #1a1610; color: var(--sub); font-size: 12.5px; cursor: help; }
+.gene-lab .tip-list li:hover, .gene-lab .tip-list li:focus-visible { outline: none; border-color: var(--yellow); }
+.gene-lab .tip-list li::after { content: attr(data-tip); display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 20; box-sizing: border-box; width: max-content; max-width: 100%; padding: 7px 10px; background: #e9dfc6; color: #241e14; font-size: 12.5px; font-weight: 400; line-height: 1.5; text-align: left; border-radius: 2px; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.45); pointer-events: none; }
+.gene-lab .tip-list li:hover::after, .gene-lab .tip-list:not(:has(li:hover)) li:focus::after { display: block; }
+.gene-lab .design-rules li.on { color: var(--green); border-color: var(--green); font-weight: 700; }
+.gene-lab .design-rules li.line { color: var(--c); border-color: var(--c); }
+.gene-lab .seq-mini { display: block; margin-top: 6px; font: 600 11px "IBM Plex Mono", ui-monospace, monospace; color: var(--sub); word-break: break-all; }
+.gene-lab .modal-card .seq-mini { text-align: center; color: #5b5238; }
+.gene-lab .seq-master { margin: 10px 0 0; color: var(--yellow); font-weight: 700; font-size: 13px; }
+.gene-lab .modal-card .seq-master { color: #7a5a10; }
+
+/* 固有特性 */
+.gene-lab .quirks { justify-content: center; gap: 4px; }
+.gene-lab .quirks li { padding: 2px 7px; font-size: 11.5px; color: var(--yellow); }
+.gene-lab .modal-card .quirks li { background: #fffaf0; color: #4d6a1c; border-color: #bdb08c; }
+.gene-lab .modal-card .quirks li::after { background: #2a241a; color: #f3ecd9; }

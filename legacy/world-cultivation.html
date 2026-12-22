@@ -1,0 +1,1106 @@
+<title>世界培養計画</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: one-screen sim. Dotted world map (canvas) on the left, tabbed lab panel on the right; stacks on phones. Single dark "lab monitor" look by design. */
+:root{
+  --bg:#0c1117; --panel:#141b24; --panel2:#1b2431; --line:#283546; --ink:#e8eef4; --mute:#8a9bae;
+  --acc:#46d3c0; --bad:#ff5c7a; --good:#7ee081; --warn:#f2b84b; --dot:#243142;
+  --f-disp:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto}
+
+/* title */
+#title{display:grid;gap:28px;position:relative;padding-block:12px}
+.colonies{position:absolute;right:-40px;top:-10px;width:420px;height:420px;pointer-events:none;opacity:.9;max-width:60vw}
+.colonies i{position:absolute;border-radius:50%;filter:blur(.3px)}
+h1{font:400 clamp(40px,8vw,84px)/1.05 var(--f-disp);margin:0;text-wrap:balance;letter-spacing:.02em;position:relative}
+.lead{max-width:34em;color:var(--mute);margin:8px 0 0;position:relative}
+.step{display:grid;gap:10px;position:relative}
+.step h2{font:700 12px/1 var(--f-body);letter-spacing:.18em;color:var(--mute);margin:0;text-transform:uppercase}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;transition:border-color .15s,background .15s}
+.card:hover{border-color:var(--mute)}
+.card[aria-pressed=true]{border-color:var(--cc,var(--acc));background:var(--panel2);box-shadow:inset 0 0 0 1px var(--cc,var(--acc))}
+.card b{font:900 17px/1.3 var(--f-body);display:flex;align-items:center;gap:8px}
+.card b i{width:12px;height:12px;border-radius:50%;background:var(--cc,var(--acc));flex:none}
+.card small{color:var(--mute);font-size:12.5px;line-height:1.55}
+.tag{font:600 11px var(--f-mono);color:var(--cc,var(--acc));letter-spacing:.04em}
+.mode b{font-size:20px}
+.start{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.field{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.field label{color:var(--mute);font-size:12px;white-space:nowrap}
+.field input{background:none;border:0;color:var(--ink);font:700 15px var(--f-body);min-width:0;width:12em}
+.go{background:var(--acc);color:#06201c;border:0;border-radius:8px;padding:12px 28px;font:900 16px var(--f-body);letter-spacing:.06em}
+.go:hover{filter:brightness(1.1)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;font-size:13px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.creator{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:12px}
+.cgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.creator label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.creator select,.creator input[type=color]{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;height:36px;min-width:0}
+.sliders{display:grid;gap:8px 20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.sliders label{grid-template-columns:8em 1fr 1.5em;align-items:center;gap:10px}
+.sliders input{accent-color:var(--acc);min-width:0}
+.sliders output{font:600 13px var(--f-mono);color:var(--ink)}
+.howto{color:var(--mute);font-size:12.5px;max-width:52em;margin:0;padding-left:1.2em}
+
+/* game */
+#game{display:grid;gap:12px}
+.hud{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat{display:grid;gap:0;min-width:0}
+.stat span{font-size:11px;color:var(--mute);letter-spacing:.06em}
+.stat b{font:600 18px/1.3 var(--f-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.bar.cure i{background:var(--good)}
+.main{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 370px;align-items:start}
+.mapwrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+#map{display:block;width:100%;aspect-ratio:2/1;touch-action:manipulation;cursor:pointer}
+#hint{position:absolute;left:12px;top:10px;right:12px;font-weight:700;pointer-events:none;text-shadow:0 1px 6px var(--bg),0 0 2px var(--bg)}
+#ticker{padding:6px 12px;min-height:2.4em;font-size:12.5px;color:var(--mute)}
+.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--line)}
+.ctl button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 14px;font:600 13px var(--f-mono)}
+.ctl button[aria-pressed=true]{background:var(--acc);color:#06201c;border-color:var(--acc)}
+.ctl .gap{flex:1}
+.ctl .quit{color:var(--mute);background:none}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;display:grid;grid-template-rows:auto 1fr;max-height:calc(100vh - 150px);min-height:420px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px;font-weight:700;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+#pane{overflow:auto;padding:12px;display:grid;gap:8px;align-content:start}
+.pts{font:600 13px var(--f-mono);color:var(--acc);display:flex;justify-content:space-between}
+.grp{font-size:11px;letter-spacing:.14em;color:var(--mute);margin-top:6px;font-weight:700}
+.trait{display:grid;gap:0;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.trait .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.trait .t em{font:600 12px var(--f-mono);font-style:normal;color:var(--acc)}
+.trait small{color:var(--mute);font-size:12px;line-height:1.45}
+.trait.ok:hover{border-color:var(--acc)}
+.trait.poor{opacity:.55}
+.trait.poor .t em{color:var(--bad)}
+.trait.locked{opacity:.35}
+.trait.owned{border-color:var(--acc);background:transparent}
+.trait.owned .t em{color:var(--good)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
+.kv dt{color:var(--mute)} .kv dd{margin:0;text-align:right}
+h3{margin:0;font:900 20px/1.3 var(--f-body)}
+.seg{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--panel2)}
+.seg i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.act{display:grid;gap:0;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.act:not(:disabled):hover{border-color:var(--acc)}
+.news{font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.news b{font:600 11px var(--f-mono);color:var(--mute);padding-top:2px}
+.news.bad span{color:var(--bad)} .news.good span{color:var(--good)} .news.warn span{color:var(--warn)}
+.note{color:var(--mute);font-size:12.5px;margin:0}
+
+/* end */
+#end{position:fixed;inset:0;background:rgba(5,8,12,.82);display:grid;place-items:center;padding:20px;z-index:50}
+#end .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:520px;width:100%;display:grid;gap:14px}
+#end h2{font:400 clamp(28px,6vw,40px)/1.15 var(--f-disp);margin:0;text-wrap:balance}
+#end.win h2{color:var(--good)} #end.lose h2{color:var(--bad)}
+
+@media(max-width:940px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .side{max-height:none;min-height:0}
+  #pane{max-height:60vh}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<section id="title">
+  <div class="colonies" aria-hidden="true"></div>
+  <div>
+    <h1>世界培養計画</h1>
+    <p class="lead">小さな一滴から、世界をひとつの培養皿に変える。菌を育てて人類に挑むか、広がる脅威を食い止めるか。</p>
+  </div>
+  <div class="step"><h2>遊び方を選ぶ</h2>
+    <div class="row" id="modes"></div>
+  </div>
+  <div class="step"><h2 id="orgTitle">育てる菌を選ぶ</h2>
+    <div class="chips" id="chips"></div>
+    <div class="row" id="orgs"></div>
+    <div class="creator" id="creator" hidden>
+      <div class="cgrid">
+        <label>種類<select id="c_kind" data-k="kind"><option value="bact">細菌</option><option value="fungus">菌類(カビ・酵母・きのこ)</option></select></label>
+        <label>目標<select id="c_goal" data-k="goal"><option value="kill">人類を滅ぼす</option><option value="dom">死者を出さず世界を覆う</option></select></label>
+        <label>得意な気候<select id="c_cl" data-k="cl"><option value="t">温帯</option><option value="c">寒冷</option><option value="h">高温</option><option value="w">多湿</option></select></label>
+        <label>色<input type="color" id="c_col" data-k="col" value="#46d3c0"></label>
+      </div>
+      <div class="sliders">
+        <label>感染力<input type="range" id="s_inf" data-k="inf" min="0" max="5" value="3"><output id="o_inf">3</output></label>
+        <label>致死性<input type="range" id="s_sev" data-k="sev" min="0" max="5" value="2"><output id="o_sev">2</output></label>
+        <label>回復されにくさ<input type="range" id="s_rec" data-k="rec" min="0" max="5" value="2"><output id="o_rec">2</output></label>
+        <label>拡散力<input type="range" id="s_route" data-k="route" min="0" max="5" value="2"><output id="o_route">2</output></label>
+        <label>見つかりにくさ<input type="range" id="s_stealth" data-k="stealth" min="0" max="5" value="1"><output id="o_stealth">1</output></label>
+      </div>
+      <p class="note num" id="cLeft"></p>
+      <p class="note">名前は下の入力欄で変えられる。</p>
+    </div>
+  </div>
+  <div class="start">
+    <div class="field" id="nameField"><label for="pname">名前</label><input id="pname" maxlength="12" value="ネオ菌"></div>
+    <button class="go" id="goBtn">培養をはじめる</button>
+  </div>
+  <ul class="howto" id="howto"></ul>
+</section>
+
+<section id="game" hidden>
+  <div class="hud">
+    <div class="stat"><span>日数</span><b id="hDay">0</b></div>
+    <div class="stat"><span>生存者</span><b id="hAlive">-</b></div>
+    <div class="stat"><span>感染者</span><b id="hInf">-</b></div>
+    <div class="stat"><span>死者</span><b id="hDead">-</b></div>
+    <div class="stat"><span id="hPtsL">DNAポイント</span><b id="hPts">0</b></div>
+    <div class="stat"><span id="hCureL">治療研究</span><b id="hCure">-</b><div class="bar cure"><i id="bCure"></i></div></div>
+    <div class="stat"><span id="hGoalL">目標</span><b id="hGoal">0%</b><div class="bar"><i id="bGoal"></i></div></div>
+  </div>
+  <div class="main">
+    <div class="mapwrap">
+      <canvas id="map" aria-label="世界地図"></canvas>
+      <div id="hint"></div>
+      <div id="ticker"></div>
+      <div class="ctl">
+        <button data-speed="0" aria-pressed="false">停止</button>
+        <button data-speed="1" aria-pressed="true">1×</button>
+        <button data-speed="2" aria-pressed="false">2×</button>
+        <button data-speed="3" aria-pressed="false">3×</button>
+        <span class="gap"></span>
+        <button class="quit" id="quitBtn">やめる</button>
+      </div>
+    </div>
+    <aside class="side">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="evo" aria-selected="true" id="tabEvo">進化</button>
+        <button role="tab" data-tab="reg" aria-selected="false">地域</button>
+        <button role="tab" data-tab="news" aria-selected="false">ニュース</button>
+      </nav>
+      <div id="pane"></div>
+    </aside>
+  </div>
+</section>
+</div>
+
+<div id="end" hidden><div class="box"><h2 id="endT"></h2><div id="endB"></div><button class="go" id="againBtn">もう一度あそぶ</button></div></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const rnd=Math.random, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pick=a=>a[Math.floor(rnd()*a.length)];
+
+/* ---------- data ---------- */
+// cl: t=温帯 c=寒冷 h=高温 w=多湿 / pop in millions / w = wealth
+const RG=[
+ {n:'北米',x:180,y:120,pop:580,w:.9,cl:'t'},
+ {n:'中南米',x:265,y:320,pop:650,w:.4,cl:'w'},
+ {n:'ヨーロッパ',x:505,y:120,pop:750,w:.85,cl:'t'},
+ {n:'ロシア',x:660,y:85,pop:145,w:.5,cl:'c'},
+ {n:'中東',x:590,y:190,pop:450,w:.5,cl:'h'},
+ {n:'北アフリカ',x:500,y:218,pop:350,w:.3,cl:'h'},
+ {n:'サブサハラ',x:545,y:305,pop:1000,w:.2,cl:'w'},
+ {n:'インド',x:665,y:225,pop:1450,w:.35,cl:'w'},
+ {n:'中国',x:775,y:150,pop:1400,w:.55,cl:'t'},
+ {n:'日本・韓国',x:885,y:150,pop:180,w:.85,cl:'t'},
+ {n:'東南アジア',x:795,y:262,pop:700,w:.35,cl:'w'},
+ {n:'オセアニア',x:860,y:372,pop:45,w:.8,cl:'t'}
+];
+const LINKS=[[0,2,.9],[0,1,.6],[0,8,.5],[0,9,.6],[0,11,.3],[1,2,.4],[1,6,.2],[2,3,.6],[2,4,.7],[2,5,.6],[2,7,.5],[2,8,.5],
+ [3,8,.5],[3,4,.3],[3,9,.2],[4,7,.6],[4,5,.6],[4,6,.3],[4,8,.3],[5,6,.5],[6,7,.2],[7,10,.6],[7,8,.4],[8,9,.8],[8,10,.7],[10,11,.5],[9,11,.3],[9,10,.4]];
+const LAND=[ // coarse continents for the dot map (1000x500)
+ [[70,70],[150,50],[250,45],[320,70],[300,120],[270,170],[240,215],[205,235],[180,200],[130,160],[90,130]],
+ [[330,30],[400,25],[390,70],[350,80]],
+ [[225,250],[290,255],[330,290],[310,350],[280,410],[250,440],[235,380],[215,310]],
+ [[440,95],[500,80],[560,90],[570,130],[530,160],[480,160],[445,135]],
+ [[450,175],[530,170],[580,200],[600,250],[570,320],[540,370],[510,380],[490,320],[460,250],[440,210]],
+ [[560,70],[700,50],[850,60],[900,110],[905,175],[860,175],[800,220],[740,250],[700,210],[650,190],[620,160],[580,130]],
+ [[740,260],[800,252],[835,290],[770,305]],
+ [[800,330],[880,320],[910,370],[860,410],[810,390]]
+];
+const CLN={t:'温帯',c:'寒冷',h:'高温',w:'多湿'};
+
+const T=(id,n,d,cost,g,fx,req)=>({id,n,d,cost,g,fx,req});
+const ENV=[T('cold','耐寒性','寒い地域でも増える',8,'env',{c:.4}),T('heat','耐熱性','暑い地域でも増える',8,'env',{h:.4}),T('wet','湿気を好む','多湿な地域で爆発的に増える',8,'env',{w:.4})];
+const TRAVEL=[T('cargo','貨物に便乗','コンテナに紛れて海を渡る',10,'inf',{route:.3}),T('plane','旅客機に便乗','空路で大陸を飛び越える',16,'inf',{route:.4}),T('sneak','密航','封鎖された国境も抜けられる',18,'inf',{sneak:.5})];
+const ORGS={
+ bac:{n:'細菌',col:'#46d3c0',goal:'kill',desc:'万能タイプ。毒素を重ねて人類を滅ぼす。回復する人を残さないのがコツ。',
+  inf:.10,sev:.002,rec:.012,route:.5,aware:1,cl:{t:1,c:.6,h:.8,w:1},cure:'抗生物質',
+  traits:[
+   T('air','空気感染','くしゃみや咳で広がる',12,'inf',{inf:.04}),
+   T('water','水系感染','汚染された水から広がる',10,'inf',{inf:.03,w:.15}),
+   T('food','食品汚染','食べ物を介して広がる',9,'inf',{inf:.03}),
+   T('animal','動物媒介','ネズミや鳥が運ぶ',14,'inf',{inf:.02,route:.15}),
+   ...TRAVEL,...ENV,
+   T('biofilm','バイオフィルム','膜をつくり薬を弾く',14,'res',{inf:.02,res:.15}),
+   T('res1','薬剤耐性 Ⅰ','抗生物質が効きにくくなる',20,'res',{res:.35}),
+   T('res2','薬剤耐性 Ⅱ','多剤耐性菌になる',34,'res',{res:.4},'res1'),
+   T('spore','芽胞形成','極端な環境でも生き延びる',18,'res',{res:.2,c:.2,h:.2}),
+   T('stealth','無症状保菌','症状が出ず発見されにくい',10,'sym',{aware:-.35}),
+   T('evade','免疫回避','感染者が回復できなくなる',15,'sym',{rec:-.012}),
+   T('tox','毒素','発熱と嘔吐。死者が出始める',12,'sym',{sev:.006,aware:.2}),
+   T('organ','臓器不全','腎臓と肝臓を壊す',22,'sym',{sev:.012},'tox'),
+   T('hemo','出血熱','全身から出血する',35,'sym',{sev:.025},'organ'),
+   T('neuro','神経麻痺','数日で命を奪う',50,'sym',{sev:.04},'hemo')]},
+ nat:{n:'納豆菌',col:'#e0b04a',goal:'dom',target:.99,desc:'死者を出さずに世界を納豆の国にする。感染率99%で制覇。目立つとすぐ禁止される。',
+  inf:.11,sev:0,rec:0,route:.45,aware:.3,cl:{t:1,c:.5,h:.8,w:1},cure:'納豆禁止令',
+  traits:[
+   T('sticky','ねばねば','糸を引いて何にでもくっつく',8,'inf',{inf:.05}),
+   T('breakfast','朝食ブーム','ごはんのお供として定着',12,'inf',{inf:.05}),
+   T('lunch','納豆パスタ・納豆サンド','洋食にも進出する',10,'inf',{inf:.03}),
+   T('soy','大豆の輸出','大豆の貿易ルートに乗る',10,'inf',{route:.3}),
+   T('ferment','発酵臭','強烈な匂い。人気は出るが目立つ',6,'sym',{inf:.04,aware:.25}),
+   T('odorless','無臭納豆','においで気づかれにくくなる',14,'sym',{aware:-.1}),
+   T('plane','機内食に採用','空路で大陸を飛び越える',16,'inf',{route:.4}),
+   T('sneak','闇ルート納豆','封鎖された国境も抜ける',18,'inf',{sneak:.5}),
+   ...ENV,
+   T('res1','ナットウキナーゼ強化','禁止令の効果を弱める',20,'res',{res:.35}),
+   T('res2','伝統食の誇り','文化として守られる',34,'res',{res:.4},'res1'),
+   T('choke','ねばねば窒息','喉に詰まる事故が増える',20,'sym',{sev:.006,aware:.3}),
+   T('weapon','もはや凶器','粘りが強すぎて命に関わる',40,'sym',{sev:.025},'choke')]},
+ mus:{n:'きのこ',col:'#b48cf2',goal:'dom',target:.9,desc:'湿った土地で爆発的に増える。人類の90%にきのこを根づかせて制覇。',
+  inf:.08,sev:0,rec:0,route:.35,aware:.4,cl:{t:1,c:.6,h:.5,w:1.4},cure:'菌類駆除剤',
+  traits:[
+   T('spore','胞子飛散','風に乗って胞子が飛ぶ',12,'inf',{inf:.06,route:.1}),
+   T('hypha','菌糸ネットワーク','地下で森じゅうがつながる',12,'inf',{inf:.04,w:.2}),
+   T('logging','森林伐採に便乗','木材と一緒に運ばれる',10,'inf',{route:.3}),
+   T('nabe','きのこ鍋ブーム','食卓に並び広がる',10,'inf',{inf:.05}),
+   T('plane','輸入食材に混入','空路で大陸を飛び越える',16,'inf',{route:.4}),
+   T('fake','食用と偽る','封鎖された国境も抜ける',18,'inf',{sneak:.5}),
+   ...ENV,
+   T('dry','乾燥耐性','乾いた土地でも生き延びる',14,'env',{h:.3,res:.1}),
+   T('res1','菌糸の再生力','駆除されても再生する',20,'res',{res:.35}),
+   T('res2','深層菌糸','土の奥深くまで根を張る',34,'res',{res:.4},'res1'),
+   T('stealth','地味な見た目','雑草に紛れて発見されにくい',10,'sym',{aware:-.12}),
+   T('mild','軽い中毒','腹痛を起こす者が出る',16,'sym',{sev:.004,aware:.3})]},
+ psn:{n:'毒キノコ',col:'#ee4d7a',goal:'kill',desc:'食卓から人類を毒殺する。感染力は低いが、一度かかれば助からない。',
+  inf:.08,sev:.004,rec:0,route:.35,aware:.8,cl:{t:1,c:.6,h:.5,w:1.4},cure:'解毒剤',
+  traits:[
+   T('spore','胞子飛散','風に乗って胞子が飛ぶ',12,'inf',{inf:.05,route:.1}),
+   T('tasty','見た目は美味しそう','つい手が伸びる姿になる',12,'inf',{inf:.05,aware:-.2}),
+   T('table','食卓に並ぶ','食用きのこと混ざって流通',10,'inf',{inf:.04}),
+   T('hypha','菌糸ネットワーク','地下で森じゅうがつながる',12,'inf',{inf:.03,w:.2}),
+   T('cargo','輸入食材に混入','貿易ルートに乗る',10,'inf',{route:.3}),
+   T('plane','空輸きのこ','空路で大陸を飛び越える',16,'inf',{route:.4}),
+   T('sneak','そっくりきのこ','封鎖された国境も抜ける',18,'inf',{sneak:.5}),
+   ...ENV,
+   T('res1','解毒困難','胃洗浄が効きにくい',20,'res',{res:.35}),
+   T('res2','解毒不能','既存の解毒剤が通じない',34,'res',{res:.4},'res1'),
+   T('amani','ベニテングタケ成分','幻覚と錯乱',14,'sym',{sev:.008,aware:.15}),
+   T('amatox','アマトキシン','肝臓を溶かす猛毒',30,'sym',{sev:.02},'amani'),
+   T('necro','肝臓壊死','回復しても助からない',45,'sym',{sev:.035},'amatox'),
+   T('mimic','毒と食用の境が不明','',0,'sym',{},'__never')].slice(0,-1)}
+};
+Object.assign(ORGS.bac,{cat:'細菌'});Object.assign(ORGS.nat,{cat:'細菌'});Object.assign(ORGS.mus,{cat:'菌類'});Object.assign(ORGS.psn,{cat:'菌類'});
+/* generic trait set for bacteria / fungi; each microbe adds its own extras */
+const SYM={bact:['毒素','臓器不全','出血熱','神経麻痺'],fungus:['毒成分','肝臓障害','内臓出血','神経毒']};
+function gen(s){
+ const L=[];
+ if(s.kind==='bact')L.push(T('air','空気感染','くしゃみや咳で広がる',12,'inf',{inf:.04}),T('water','水系感染','汚染された水から広がる',10,'inf',{inf:.03,w:.15}),T('food','食品汚染','食べ物を介して広がる',9,'inf',{inf:.03}),T('animal','動物媒介','ネズミや鳥が運ぶ',14,'inf',{inf:.02,route:.15}));
+ else L.push(T('spore','胞子飛散','風に乗って胞子が飛ぶ',12,'inf',{inf:.05,route:.1}),T('hypha','菌糸ネットワーク','地下や食材の中で広がる',12,'inf',{inf:.04,w:.2}),T('table','食卓に定着','料理を通じて広がる',10,'inf',{inf:.04}));
+ L.push(...TRAVEL,...ENV,T('res1','耐性 Ⅰ','駆除や薬が効きにくくなる',20,'res',{res:.35}),T('res2','耐性 Ⅱ','対策を何度もくぐり抜ける',34,'res',{res:.4},'res1'),T('stealth','目立たない','気づかれにくくなる',10,'sym',{aware:-.2}));
+ if(s.rec>0)L.push(T('evade','免疫回避','感染者が回復できなくなる',15,'sym',{rec:-s.rec}));
+ const y=SYM[s.kind];
+ L.push(T('tox',y[0],'死者が出始める',12,'sym',{sev:.006,aware:.2}),T('organ',y[1],'重症化しやすくなる',22,'sym',{sev:.012},'tox'),T('hemo',y[2],'急速に悪化する',35,'sym',{sev:.025},'organ'),T('neuro',y[3],'数日で命を奪う',50,'sym',{sev:.04},'hemo'));
+ return L;
+}
+/* catalog: microbes humans actually use or fear (koji, yeast, lactic acid bacteria, anthrax, botulinum, C. auris ...) plus a few oddities */
+const CL=(t,c,h,w)=>({t,c,h,w});
+const CAT=[
+ {id:'lac',n:'乳酸菌',cat:'細菌',col:'#b8e06a',kind:'bact',goal:'dom',target:.98,inf:.10,sev:0,rec:0,route:.45,aware:.1,cl:CL(1,.9,.5,.9),cure:'抗菌洗浄の義務化',desc:'ヨーグルトや漬物で広がる善玉菌。酸にも塩にも強い。感染率98%で制覇。',
+  ex:[T('yogurt','ヨーグルトブーム','毎朝の習慣になる',10,'inf',{inf:.05}),T('pickle','漬物・チーズ','発酵食品として定着',10,'inf',{inf:.04})],fl:['整腸作用が話題になっている','ヨーグルトが品薄になった','漬物屋に行列ができた']},
+ {id:'ace',n:'酢酸菌',cat:'細菌',col:'#ffd166',kind:'bact',goal:'dom',target:.98,inf:.09,sev:0,rec:0,route:.4,aware:.1,cl:CL(1,.5,1,1),cure:'酢の販売規制',desc:'お酢やコンブチャ、ナタデココを作る菌。酸素が好き。感染率98%で制覇。',
+  ex:[T('kombucha','コンブチャ','健康飲料として世界的ブーム',12,'inf',{inf:.05}),T('nata','ナタデココ','ゼリー状のマットで広がる',10,'inf',{inf:.04,route:.1})],fl:['お酢ドリンクが売り切れ','コンブチャの瓶が各地で膨らんでいる']},
+ {id:'vib',n:'コレラ菌',cat:'細菌',col:'#4cc9f0',kind:'bact',goal:'kill',inf:.10,sev:.004,rec:.01,route:.35,aware:1,cl:CL(.8,.4,1.2,1.3),cure:'経口補水と抗菌薬',desc:'汚れた水で広がり、激しい下痢をもたらす。暑く湿った土地が得意。',
+  ex:[T('flood','洪水で拡散','水害のあとに爆発的に増える',12,'inf',{inf:.05,w:.2})],fl:['浄水設備の不足が問題になっている','経口補水液が足りない']},
+ {id:'ant',n:'炭疽菌',cat:'細菌',col:'#c77dff',kind:'bact',goal:'kill',inf:.06,sev:.006,rec:.01,route:.3,aware:.9,res0:.3,cl:CL(1,.8,.8,.8),cure:'炭疽ワクチン',desc:'芽胞をつくり土の中で何十年も生きる。広がりは遅いが駆除しにくい。',
+  ex:[T('longspore','芽胞の長期生存','土の中で何十年も耐える',18,'res',{res:.3,c:.2,h:.2}),T('wool','羊毛や皮革に便乗','家畜製品と一緒に運ばれる',12,'inf',{route:.25,inf:.02})],fl:['家畜の突然死が相次いでいる','汚染された土地が立入禁止になった']},
+ {id:'bot',n:'ボツリヌス菌',cat:'細菌',col:'#ff9f1c',kind:'bact',goal:'kill',inf:.06,sev:.008,rec:.005,route:.35,aware:.8,cl:CL(1,.6,.8,1),cure:'抗毒素血清',desc:'缶詰や瓶詰めの中で毒素をつくる。感染力は低いが毒が強い。',
+  ex:[T('can','缶詰・瓶詰め','酸素のない容器の中で増える',10,'inf',{inf:.05}),T('honeyb','はちみつに紛れる','乳児食品にも入り込む',12,'inf',{inf:.03,aware:-.1})],fl:['缶詰の回収命令が出た','自家製の瓶詰めに注意喚起']},
+ {id:'koji',n:'麹菌',cat:'菌類',col:'#f2e8cf',kind:'fungus',goal:'dom',target:.95,inf:.09,sev:0,rec:0,route:.4,aware:.15,cl:CL(1,.5,.8,1.4),cure:'発酵食品の規制',desc:'味噌・醤油・日本酒を作るカビ。蒸し米や大豆を伝って広がる。感染率95%で制覇。',
+  ex:[T('miso','味噌・醤油','毎日の食卓に入り込む',10,'inf',{inf:.05}),T('sake','日本酒・甘酒','酒蔵から広がる',10,'inf',{inf:.04})],fl:['味噌汁の味が変わったと話題','酒蔵に見学者が殺到している']},
+ {id:'yea',n:'酵母',cat:'菌類',col:'#f4a261',kind:'fungus',goal:'dom',target:.98,inf:.11,sev:0,rec:0,route:.45,aware:.1,cl:CL(1,.6,.9,1.1),cure:'発酵禁止令',desc:'パン・ビール・ワインを膨らませる単細胞の菌。感染率98%で制覇。',
+  ex:[T('bread','パンづくり','パン屋から広がる',10,'inf',{inf:.05}),T('beer','ビール・ワイン','宴会で一気に広がる',10,'inf',{inf:.05,aware:.1})],fl:['パン屋の前に行列ができた','居酒屋が満席続き']},
+ {id:'pen',n:'青カビ',cat:'菌類',col:'#4895ef',kind:'fungus',goal:'dom',target:.95,inf:.09,sev:0,rec:0,route:.4,aware:.3,cl:CL(1,.9,.6,1.2),cure:'防カビ剤',desc:'チーズに青い模様を作る。冷蔵庫の中でも育つ。感染率95%で制覇。',
+  ex:[T('cheese','青カビチーズ','高級食材として広がる',10,'inf',{inf:.04}),T('fridge','冷蔵庫でも育つ','低温でも活動する',10,'env',{c:.4})],fl:['冷蔵庫の奥で青いものが見つかった','チーズ専門店が増えた']},
+ {id:'can',n:'カンジダ・アウリス',cat:'菌類',col:'#e5383b',kind:'fungus',goal:'kill',inf:.07,sev:.003,rec:.008,route:.4,aware:.7,res0:.4,cl:CL(1,.6,1,.8),cure:'新型抗真菌薬',desc:'病院内で広がる薬の効きにくい酵母。免疫が弱い人から倒れていく。',
+  ex:[T('hospital','病院に定着','医療現場で広がる',12,'inf',{inf:.05}),T('catheter','医療器具に付着','カテーテルから体内へ',10,'inf',{inf:.03})],fl:['病院で院内感染が相次いでいる','消毒が効かないと報告された']},
+ {id:'cor',n:'冬虫夏草',cat:'変わり種',col:'#d4a373',kind:'fungus',goal:'kill',inf:.07,sev:.003,rec:0,route:.35,aware:.8,cl:CL(1,.6,.6,1.4),cure:'駆除胞子ブロッカー',desc:'アリを操る菌が人間に適応したら、という創作。宿主を操って広がる。',
+  ex:[T('zombie','宿主を操る','行動を変えて広げさせる',22,'inf',{inf:.06,sev:.002,aware:.3}),T('insect','昆虫に運ばせる','虫が胞子を拡散する',12,'inf',{route:.2,inf:.02})],fl:['「ふらふら歩く人」の目撃談が増えた','森で動かなくなったアリが大量に見つかった']},
+ {id:'mat',n:'松茸',cat:'菌類',col:'#c9a66b',kind:'fungus',goal:'dom',target:.9,inf:.07,sev:0,rec:0,route:.35,aware:.3,cl:CL(1,.8,.4,1),cure:'山林立入禁止',desc:'赤松の根と共生する高級きのこ。人類の90%に定着で制覇。',
+  ex:[T('luxury','高級食材として流通','贈答品にされて運ばれる',14,'inf',{route:.3}),T('pine','赤松林に定着','共生して広がる',10,'inf',{inf:.04,c:.3})],fl:['松茸が高値で取引されている','山の持ち主が入山を禁止した']},
+ {id:'shi',n:'シイタケ',cat:'菌類',col:'#b08968',kind:'fungus',goal:'dom',target:.95,inf:.09,sev:0,rec:0,route:.4,aware:.2,cl:CL(1,.7,.6,1.3),cure:'原木の伐採禁止',desc:'原木栽培で全国に広がる。乾燥しても保存できる。感染率95%で制覇。',
+  ex:[T('logs','原木栽培','栽培所が増える',10,'inf',{inf:.05}),T('dried','乾燥保存','長距離輸送に強くなる',10,'inf',{route:.2,h:.3})],fl:['干ししいたけが贈答品に人気','出汁の味が変わった']},
+ {id:'slm',n:'粘菌',cat:'変わり種',col:'#ffd60a',kind:'fungus',goal:'dom',target:.9,inf:.08,sev:0,rec:0,route:.5,aware:.1,cl:CL(1,.6,.7,1.3),cure:'黄色い塊の撤去命令',desc:'脳がないのに迷路を解く黄色い生き物。自分で動いて広がる。感染率90%で制覇。',
+  ex:[T('maze','最短ルートを見つける','交通網をたどって移動する',14,'inf',{route:.3}),T('crawl','自力で移動する','ゆっくり這い回る',10,'inf',{inf:.04})],fl:['公園で黄色い塊が見つかった','「迷路を解いた」と動画が話題']},
+ {id:'glow',n:'ヤコウタケ',cat:'変わり種',col:'#7bf1a8',kind:'fungus',goal:'dom',target:.9,inf:.08,sev:0,rec:0,route:.35,aware:.5,cl:CL(1,.5,.7,1.5),cure:'夜間消灯令',desc:'夜に光るきのこ。きれいで人が集まるが、目立つのですぐ見つかる。',
+  ex:[T('glow','夜に光る','人を引き寄せて広がる',10,'inf',{inf:.06,aware:.2}),T('lamp','観光名所になる','観光客が持ち帰る',12,'inf',{route:.25})],fl:['夜の森が光ると話題になった','幻想的な写真がSNSに溢れている']}
+];
+for(const s of CAT)ORGS[s.id]={...s,traits:[...gen(s),...s.ex],flavor:s.fl};
+const CATS=['すべて','細菌','菌類','変わり種','自作'];
+function buildCustom(){
+ const c=UI.cus,sv=[0,.002,.004,.007,.01,.015],rc=[.025,.018,.012,.006,.003,0];
+ const o={id:'cus',n:c.name||'オリジナル菌',cat:'自作',col:c.col,kind:c.kind,goal:c.goal,target:.95,inf:.06+.012*c.inf,sev:sv[c.sev],rec:rc[c.rec],route:.25+.06*c.route,aware:1.1-.2*c.stealth,
+  cl:{t:.9,c:.5,h:.5,w:.5},cure:'特効薬',desc:'あなたが作った菌。'};
+ o.cl[c.cl]=1.3;o.traits=gen(o);return o;
+}
+const GRP={inf:'感染経路',env:'環境適応',res:'耐性',sym:'症状'};
+const FLAVOR={
+ bac:['各地の病院が満床になっている','抗生物質の在庫が足りない','研究者「これは新種の細菌だ」','マスクが店頭から消えた'],
+ nat:['スーパーから納豆が消えた','「ねばねばが止まらない」とSNSで話題','朝食に納豆を食べる人が急増','納豆専門店に行列ができた'],
+ mus:['公園にきのこが大量発生している','森林保護団体が警鐘を鳴らす','きのこ料理店が連日満席','庭先に見慣れないきのこが生えた'],
+ psn:['「見慣れないきのこは食べないで」と注意喚起','救急外来に中毒患者が殺到','きのこ狩りが全面禁止に','市場から野生きのこが撤去された']
+};
+const FLAVOR_RES=['国連が緊急会議を招集した','専門家が警戒を呼びかけている','製薬会社が増産に入った','各国が感染者数の公表を始めた'];
+
+const ACT={
+ quar:{n:'検疫強化',d:'地域内の感染拡大が半減',cost:30,ok:r=>r.q<.5,run:r=>{r.q=.5}},
+ hosp:{n:'病院を強化',d:'死亡率 -20%(最大3段階)',cost:35,ok:r=>r.hosp<3,run:r=>{r.hosp++}},
+ vacc:{n:'ワクチン接種',d:'未感染者の12%が免疫を獲得',cost:50,ok:r=>r.S>.001,run:r=>{const m=r.S*.12;r.S-=m;r.R+=m}},
+ sani:{n:'消毒・抗菌散布',d:'感染者の15%が回復(耐性で減る)',cost:40,ok:r=>r.I>.0005,run:r=>{const m=r.I*.15*(1-Math.min(.6,G.st.res*.5));r.I-=m;r.R+=m}},
+ border:{n:'国境を封鎖',d:'人の往来を止める。封鎖中は収入ゼロ',cost:20,ok:()=>true,run:r=>{r.closed=!r.closed}}
+};
+const RESEARCH_COST=60;
+
+/* ---------- state ---------- */
+let G=null, UI={mode:'out',org:'bac'}, timer=null, tab='evo';
+
+const calcStats=(org,owned)=>{
+ const b=ORGS[org], s={inf:b.inf,sev:b.sev,rec:b.rec,res:b.res0||0,route:b.route,sneak:0,aware:b.aware,cb:{t:0,c:0,h:0,w:0},cl:b.cl};
+ for(const t of b.traits) if(owned.has(t.id)){const f=t.fx;
+  s.inf+=f.inf||0;s.sev+=f.sev||0;s.rec+=f.rec||0;s.res+=f.res||0;s.route+=f.route||0;s.sneak+=f.sneak||0;s.aware+=f.aware||0;
+  s.cb.c+=f.c||0;s.cb.h+=f.h||0;s.cb.w+=f.w||0;}
+ s.rec=Math.max(0,s.rec);s.aware=Math.max(.02,s.aware);s.sneak=Math.min(1,s.sneak);return s;
+};
+const totals=()=>{let S=0,I=0,R=0,D=0;for(const r of G.regs){S+=r.S;I+=r.I;R+=r.R;D+=r.D}return{S,I,R,D,alive:S+I+R}};
+const alive=r=>r.S+r.I+r.R;
+
+function fmt(m){const n=m*1e6;if(n>=1e8)return(n/1e8).toFixed(2)+'億';if(n>=1e4)return Math.round(n/1e4).toLocaleString()+'万';return Math.max(0,Math.round(n)).toLocaleString()}
+function news(msg,kind){G.news.unshift({day:G.day,msg,kind:kind||''});if(G.news.length>80)G.news.pop();$('#ticker').textContent='第'+G.day+'日  '+msg}
+
+/* ---------- start ---------- */
+function startGame(){
+ let org=UI.org; if(org==='rnd')org=pick(Object.keys(ORGS).filter(k=>k!=='cus'));
+ if(org==='cus')ORGS.cus=buildCustom();
+ const o=ORGS[org];
+ G={mode:UI.mode,org,name:($('#pname').value.trim()||o.n),day:0,phase:'pick',over:false,speed:1,sel:null,
+  regs:RG.map(d=>({d,S:d.pop,I:0,R:0,D:0,q:0,hosp:0,closed:false,seen:false,deadSeen:false})),
+  owned:new Set(),dna:12,funds:100,aware:0,cure:0,detected:false,cureDone:false,bubbles:[],news:[],pop0:RG.reduce((a,d)=>a+d.pop,0),mile:0,lastTrait:''};
+ G.st=calcStats(org,G.owned);
+ document.documentElement.style.setProperty('--acc',o.col);
+ $('#title').hidden=true;$('#game').hidden=false;$('#end').hidden=true;
+ const out=G.mode==='out';
+ $('#tabEvo').textContent=out?'進化':'対策';
+ $('#hPtsL').textContent=out?'DNAポイント':'研究資金';
+ $('#hCureL').textContent=out?o.cure+'の研究':'治療薬の開発';
+ $('#hGoalL').textContent=out?(o.goal==='kill'?'人類滅亡':'世界制覇'):'人類の生存率';
+ tab=out?'evo':'evo';setTab('evo');setSpeed(1);
+ if(out){$('#hint').textContent='最初に増やす地域を地図から選んでください';news('「'+G.name+'」の培養を開始する')}
+ else{
+  G.phase='run';G.speed=0;setSpeed(0);
+  const ids=RG.map((_,i)=>i).sort(()=>rnd()-.5).slice(0,3);
+  for(const i of ids){const r=G.regs[i];r.S-=.002;r.I=.002;r.seen=true}
+  $('#hint').textContent='「'+G.name+'」が複数の地域で発生。▶を押して対策を始めよう';
+  news('正体不明の'+o.n+'「'+G.name+'」が'+ids.map(i=>RG[i].n).join('・')+'で確認された','bad');
+ }
+ renderAll();
+}
+function launch(i){const r=G.regs[i],m=.0002;r.S-=m;r.I+=m;r.seen=true;G.phase='run';G.sel=i;
+ $('#hint').textContent='';news(RG[i].n+'に最初の感染者が現れた');setSpeed(1);loop();renderAll()}
+
+/* ---------- simulation ---------- */
+function loop(){clearTimeout(timer);if(!G||G.over||G.phase!=='run'||!G.speed)return;tick();renderAll();timer=setTimeout(loop,[0,520,260,110][G.speed])}
+function tick(){
+ const st=G.st,R=G.regs,out=G.mode==='out';G.day++;let newInf=0;
+ for(const r of R){
+  const N=alive(r);if(r.I<=0||N<1e-6)continue;
+  const cl=r.d.cl,cf=clamp(st.cl[cl]+st.cb[cl],.15,1.7);
+  const nI=Math.min(r.S,st.inf*cf*(1-r.q)*r.I/N*r.S*(G.cureDone?.15:1));
+  const rv=r.I*Math.min(.9,st.rec+(G.cureDone?.3:0));
+  const dt=Math.min(r.I-rv,r.I*st.sev*(1-r.hosp*.2));
+  r.S-=nI;r.I+=nI-rv-dt;r.R+=rv;r.D+=dt;newInf+=nI;
+  if(r.I<2e-6){if(r.S>.01&&!G.cureDone)r.I=2e-6;else{r.R+=r.I;r.I=0}}
+  if(!r.deadSeen&&r.D>.0001){r.deadSeen=true;news(r.d.n+'で最初の死者が出た','bad')}
+  if(alive(r)<.0005&&r.D>0&&!r.gone){r.gone=true;news(r.d.n+'は無人になった','bad')}
+ }
+ for(const [a,b,w] of LINKS)for(const [x,y] of [[a,b],[b,a]]){
+  const A=R[x],B=R[y];if(A.I<=0||B.I>0)continue;
+  const NA=alive(A),NB=alive(B);if(NA<1e-4||NB<1e-4)continue;
+  let k=w*st.route;if(A.closed||B.closed)k*=st.sneak*.5;
+  if(rnd()<Math.min(.4,k*Math.min(1,A.I/NA*30)*.1)){const m=Math.min(B.S,.0001);B.S-=m;B.I+=m;B.seen=true;news(B.d.n+'に感染が到達した','warn')}
+ }
+ const t=totals(),infF=t.I/Math.max(t.alive,1e-6),deadF=t.D/G.pop0;
+ let wf=0,w0=0;for(const r of R){wf+=r.d.w*alive(r);w0+=r.d.w*r.d.pop}wf/=w0;
+ if(out){
+  if(rnd()<.2){const c=R.map((r,i)=>[r,i]).filter(([r])=>r.I>0);if(c.length&&G.bubbles.length<5){const[r,i]=pick(c);G.bubbles.push({i,a:rnd()*6.28,v:2+Math.floor(rnd()*4),ttl:12})}}
+  G.bubbles.forEach(b=>b.ttl--);G.bubbles=G.bubbles.filter(b=>b.ttl>0);
+  G.dna+=newInf*.02;
+  G.aware+=(clamp(st.aware*infF*3+deadF*25,0,1)-G.aware)*.2;
+  if(!G.detected&&(G.aware>.04||deadF>.00005)){G.detected=true;news('世界保健機関が未知の病原体を確認。'+ORGS[G.org].cure+'の研究が始まった','warn')}
+  if(G.detected&&!G.cureDone){G.cure+=(.1+.9*G.aware)*wf/(1+st.res*.8);if(G.cure>=100){G.cure=100;G.cureDone=true;news(ORGS[G.org].cure+'が完成。世界中で配布が始まった','good')}}
+  if(G.detected)for(const r of R){
+   r.q=Math.max(r.q,Math.min(.5,G.aware*r.d.w*.6));
+   if(!r.closed&&r.I/Math.max(alive(r),1e-6)>.02&&rnd()<.04*G.aware*(.4+r.d.w)){r.closed=true;news(r.d.n+'が国境を封鎖した','warn')}
+  }
+ }else{
+  if(G.day%20===0)evolveAI();
+  G.cure=Math.min(100,G.cure+.2*wf/(1+st.res*.7));
+  if(!G.cureDone&&G.cure>=100){G.cure=100;G.cureDone=true;news('治療薬が完成。全地域へ配布を開始','good')}
+  let inc=0;for(const r of R)if(!r.closed)inc+=r.d.w*alive(r);
+  G.funds+=4+14*inc/w0;
+ }
+ const pct=(t.I+t.R)/Math.max(t.alive,1e-6);
+ while(G.mile<3&&[.1,.5,.9][G.mile]<=pct){news('世界の'+[10,50,90][G.mile]+'%が感染した','bad');G.mile++}
+ if(rnd()<.07)news(pick(out?(ORGS[G.org].flavor||FLAVOR[G.org]||FLAVOR.bac):FLAVOR_RES));
+ checkEnd(t);
+}
+function evolveAI(){
+ const b=ORGS[G.org],c=b.traits.filter(x=>!G.owned.has(x.id)&&(!x.req||G.owned.has(x.req)));
+ if(!c.length)return;const x=pick(c);G.owned.add(x.id);G.st=calcStats(G.org,G.owned);
+ news('「'+G.name+'」が変異した:'+x.n,'bad');
+}
+function checkEnd(t){
+ const o=ORGS[G.org],kill=o.goal==='kill';
+ if(G.mode==='out'){
+  if(kill&&t.alive<G.pop0*.001)return end(true,'人類は滅亡した','もう地球上に人間はいない。静かになった培養皿で、'+G.name+'だけが生き残った。');
+  if(!kill&&(t.I+t.R)/Math.max(t.alive,1e-6)>=o.target)return end(true,o.n==='納豆菌'?'世界は納豆の国になった':'世界は'+o.n+'に覆われた','人類の'+Math.round(o.target*100)+'%に'+G.name+'が根づいた。世界は'+G.name+'とともに続いていく。');
+  if(G.cureDone&&t.I<.5)return end(false,'人類の勝利','「'+o.cure+'」が行き渡り、'+G.name+'は姿を消した。');
+  if(G.day>8&&t.I<1e-4&&t.S<=.01)return end(false,'自然消滅','感染者がいなくなり、'+G.name+'は絶えてしまった。');
+ }else{
+  if(t.D/G.pop0>=.6)return end(false,'人類は力尽きた','犠牲者が世界人口の6割を超えた。'+G.name+'を止められなかった。');
+  if(G.cureDone&&t.I<.3)return end(true,'世界は救われた','治療薬が行き渡り、'+G.name+'は収束した。'+fmt(t.alive)+'人が生き残った。');
+ }
+}
+function end(win,title,body){
+ G.over=true;clearTimeout(timer);const t=totals();
+ $('#end').className=win?'win':'lose';$('#endT').textContent=title;
+ $('#endB').innerHTML='<p>'+body+'</p><dl class="kv num"><dt>経過日数</dt><dd>'+G.day+'日</dd><dt>生存者</dt><dd>'+fmt(t.alive)+'人</dd><dt>死者</dt><dd>'+fmt(t.D)+'人</dd></dl>';
+ $('#end').hidden=false;renderAll();
+}
+
+/* ---------- actions ---------- */
+function buy(id){
+ const t=ORGS[G.org].traits.find(x=>x.id===id);
+ if(!t||G.owned.has(id)||(t.req&&!G.owned.has(t.req))||G.dna<t.cost)return;
+ G.dna-=t.cost;G.owned.add(id);G.st=calcStats(G.org,G.owned);news('進化: '+t.n,'good');renderAll();
+}
+function doAct(key){
+ if(G.over)return;const a=ACT[key],r=G.regs[G.sel];if(!r||!a)return;
+ const cost=(key==='border'&&r.closed)?0:a.cost;
+ if(!(a.ok(r)||key==='border')||G.funds<cost)return;
+ G.funds-=cost;a.run(r);
+ news(r.d.n+':'+(key==='border'?(r.closed?'国境を封鎖':'国境を再開'):a.n),'good');renderAll();
+}
+function research(){if(G.over||G.cureDone||G.funds<RESEARCH_COST)return;G.funds-=RESEARCH_COST;G.cure=Math.min(100,G.cure+3);news('研究に資金を投入','good');renderAll()}
+function setSpeed(s){
+ if(G)G.speed=s;document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.speed===s)));
+ if(G&&G.phase==='run')loop();
+}
+function setTab(t){tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));lastPane='';if(G)renderPane()}
+
+/* ---------- UI render ---------- */
+let lastPane='';
+function renderAll(){renderHud();renderPane()}
+function renderHud(){
+ const t=totals(),out=G.mode==='out',o=ORGS[G.org];
+ $('#hDay').textContent=G.day;$('#hAlive').textContent=fmt(t.alive);$('#hInf').textContent=fmt(t.I);$('#hDead').textContent=fmt(t.D);
+ $('#hPts').textContent=out?Math.floor(G.dna):Math.floor(G.funds);
+ $('#hCure').textContent=out&&!G.detected?'未発見':Math.floor(G.cure)+'%';$('#bCure').style.width=G.cure+'%';
+ let g;
+ if(out)g=o.goal==='kill'?1-t.alive/G.pop0:((t.I+t.R)/Math.max(t.alive,1e-6))/o.target;else g=t.alive/G.pop0;
+ g=clamp(g,0,1);$('#hGoal').textContent=Math.floor(g*100)+'%';$('#bGoal').style.width=g*100+'%';
+ $('#bGoal').style.background=!out?'var(--good)':'var(--bad)';
+}
+function traitHtml(){
+ const b=ORGS[G.org];let h='<div class="pts"><span>使えるDNA</span><span>'+Math.floor(G.dna)+' pt</span></div>';
+ for(const g of Object.keys(GRP)){
+  const ts=b.traits.filter(t=>t.g===g);if(!ts.length)continue;h+='<div class="grp">'+GRP[g]+'</div>';
+  for(const t of ts){
+   const own=G.owned.has(t.id),lock=t.req&&!G.owned.has(t.req),poor=G.dna<t.cost;
+   const cls=own?'owned':lock?'locked':poor?'poor':'ok';
+   h+='<button class="trait '+cls+'" data-act="buy" data-id="'+t.id+'"'+(own||lock||poor?' disabled':'')+'><span class="t"><span>'+t.n+'</span><em>'+(own?'取得済':t.cost+' pt')+'</em></span><small>'+t.d+'</small></button>';
+  }
+ }
+ return h;
+}
+function rescueHtml(){
+ const st=G.st,o=ORGS[G.org];
+ let h='<div class="pts"><span>研究資金</span><span>'+Math.floor(G.funds)+'</span></div>';
+ h+='<button class="act" data-act="research"'+(G.cureDone||G.funds<RESEARCH_COST?' disabled':'')+'><span class="t" style="display:flex;justify-content:space-between;font-weight:700"><span>研究に投資する</span><em class="num" style="font-style:normal;color:var(--acc)">'+RESEARCH_COST+'</em></span><small class="note">治療薬の開発が+3%進む</small></button>';
+ h+='<div class="grp">敵の現状</div><dl class="kv num"><dt>感染力</dt><dd>'+st.inf.toFixed(2)+'</dd><dt>致死性(1日あたり)</dt><dd>'+(st.sev*100).toFixed(1)+'%</dd><dt>薬剤耐性</dt><dd>'+st.res.toFixed(2)+'</dd><dt>回復率(1日あたり)</dt><dd>'+(st.rec*100).toFixed(1)+'%</dd></dl>';
+ const own=o.traits.filter(t=>G.owned.has(t.id));
+ h+='<div class="grp">獲得した変異</div><p class="note">'+(own.length?own.map(t=>t.n).join('、'):'まだ変異していない。20日ごとに新しい性質を得る。')+'</p>';
+ h+='<p class="note">地域タブで地域を選ぶと、検疫・病院・ワクチン・消毒・国境封鎖を実行できる。</p>';
+ return h;
+}
+function regionHtml(){
+ if(G.sel==null)return'<p class="note">地図の地域をタップすると、人口や感染状況を確認できる。</p>';
+ const r=G.regs[G.sel],d=r.d,pop=d.pop,p=v=>(v/pop*100).toFixed(2)+'%';
+ let h='<h3>'+d.n+'</h3><dl class="kv num"><dt>人口</dt><dd>'+fmt(pop)+'人</dd><dt>気候</dt><dd>'+CLN[d.cl]+'</dd><dt>豊かさ</dt><dd>'+Math.round(d.w*100)+'</dd><dt>生存者</dt><dd>'+fmt(alive(r))+'人</dd><dt>感染者</dt><dd>'+fmt(r.I)+'人</dd><dt>死者</dt><dd>'+fmt(r.D)+'人</dd></dl>';
+ h+='<div class="seg" title="未感染・感染・回復・死亡"><i style="width:'+p(r.S)+';background:var(--line)"></i><i style="width:'+p(r.I)+';background:var(--acc)"></i><i style="width:'+p(r.R)+';background:var(--good)"></i><i style="width:'+p(r.D)+';background:var(--bad)"></i></div>';
+ h+='<div class="legend"><span style="--c:var(--line)">未感染</span><span style="--c:var(--acc)">感染</span><span style="--c:var(--good)">回復</span><span style="--c:var(--bad)">死亡</span></div>';
+ h+='<dl class="kv num"><dt>検疫</dt><dd>'+(r.q?Math.round(r.q*100)+'%抑制':'なし')+'</dd><dt>国境</dt><dd>'+(r.closed?'封鎖中':'開放')+'</dd>'+(G.mode==='res'?'<dt>病院強化</dt><dd>'+r.hosp+' / 3</dd>':'')+'</dl>';
+ if(G.mode==='res'){
+  h+='<div class="grp">対策</div>';
+  for(const k of Object.keys(ACT)){
+   const a=ACT[k],cost=(k==='border'&&r.closed)?0:a.cost,can=!G.over&&(a.ok(r)||k==='border')&&G.funds>=cost;
+   const nm=k==='border'&&r.closed?'国境を再開':a.n;
+   h+='<button class="act" data-act="do" data-key="'+k+'"'+(can?'':' disabled')+'><span style="display:flex;justify-content:space-between;font-weight:700"><span>'+nm+'</span><em class="num" style="font-style:normal;color:var(--acc)">'+cost+'</em></span><small class="note">'+a.d+'</small></button>';
+  }
+ }
+ return h;
+}
+function newsHtml(){
+ if(!G.news.length)return'<p class="note">まだ何も起きていない。</p>';
+ return G.news.map(n=>'<div class="news '+n.kind+'"><b>第'+n.day+'日</b><span>'+n.msg+'</span></div>').join('');
+}
+function renderPane(){
+ const h=tab==='evo'?(G.mode==='out'?traitHtml():rescueHtml()):tab==='reg'?regionHtml():newsHtml();
+ if(h===lastPane)return;lastPane=h;
+ const p=$('#pane'),y=p.scrollTop;p.innerHTML=h;p.scrollTop=y;
+}
+
+/* ---------- map ---------- */
+const cv=$('#map'),cx=cv.getContext('2d');let dots=[],W=0,H=0,dpr=1;
+(function(){
+ const m=document.createElement('canvas');m.width=100;m.height=50;const c=m.getContext('2d');c.fillStyle='#fff';
+ for(const poly of LAND){c.beginPath();poly.forEach(([x,y],i)=>i?c.lineTo(x/10,y/10):c.moveTo(x/10,y/10));c.fill()}
+ const d=c.getImageData(0,0,100,50).data;
+ for(let j=0;j<50;j++)for(let i=0;i<100;i++)if(d[(j*100+i)*4+3]>128)dots.push([i*10+5,j*10+5]);
+})();
+function fit(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+const nodeR=(d,k)=>Math.max(9,(7+Math.sqrt(d.pop)*.4)*k);
+let hover=-1;
+function draw(ts){
+ requestAnimationFrame(draw);
+ if($('#game').hidden||!G)return;
+ const w=cv.getBoundingClientRect().width;if(Math.abs(w-W)>.5||!cv.width)fit();
+ const k=W/1000,col=ORGS[G.org].col;
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ cx.fillStyle='#34455a';for(const[x,y]of dots){cx.beginPath();cx.arc(x*k,y*k,Math.max(1.1,1.9*k),0,6.283);cx.fill()}
+ cx.lineWidth=1;
+ for(const[a,b,w2]of LINKS){
+  const A=G.regs[a],B=G.regs[b],cl=A.closed||B.closed,act=A.I>0||B.I>0;
+  cx.setLineDash(cl?[4,4]:[]);cx.strokeStyle=cl?'rgba(255,92,122,.55)':act?col+'66':'rgba(138,155,174,'+(.1+w2*.18)+')';
+  cx.beginPath();cx.moveTo(A.d.x*k,A.d.y*k);cx.lineTo(B.d.x*k,B.d.y*k);cx.stroke();
+ }
+ cx.setLineDash([]);
+ const t=ts/1000;
+ G.regs.forEach((r,i)=>{
+  const d=r.d,x=d.x*k,y=d.y*k,rad=nodeR(d,k),N=alive(r),pop=d.pop;
+  const inf=r.I/pop,dead=r.D/pop,imm=r.R/pop;
+  cx.fillStyle='#10161e';cx.beginPath();cx.arc(x,y,rad,0,6.283);cx.fill();
+  if(r.I>0){const ph=(t*.8+i*.3)%1;cx.strokeStyle=col;cx.globalAlpha=.5*(1-ph);cx.lineWidth=2;cx.beginPath();cx.arc(x,y,rad+ph*10,0,6.283);cx.stroke();cx.globalAlpha=1}
+  if(r.S>0){cx.fillStyle='#3a4a5e';cx.beginPath();cx.arc(x,y,rad*Math.sqrt(clamp(r.S/pop,0,1)),0,6.283);cx.fill()}
+  if(imm>0){cx.fillStyle='#7ee08188';cx.beginPath();cx.arc(x,y,rad*Math.sqrt(clamp(imm+inf,0,1)),0,6.283);cx.fill()}
+  if(inf>0){cx.fillStyle=col;cx.beginPath();cx.arc(x,y,Math.max(2,rad*Math.sqrt(clamp(inf,0,1))),0,6.283);cx.fill()}
+  cx.lineWidth=3;cx.strokeStyle='#283546';cx.beginPath();cx.arc(x,y,rad,0,6.283);cx.stroke();
+  if(dead>0){cx.strokeStyle='#ff5c7a';cx.beginPath();cx.arc(x,y,rad,-1.5708,-1.5708+6.283*clamp(dead,0,1));cx.stroke()}
+  if(G.sel===i||(G.phase==='pick'&&hover===i)){cx.strokeStyle=G.sel===i?'#fff':col;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,rad+5,0,6.283);cx.stroke()}
+  if(r.closed){cx.setLineDash([3,3]);cx.strokeStyle='#ff5c7a';cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,rad+9,0,6.283);cx.stroke();cx.setLineDash([])}
+  if(W>520||G.sel===i||hover===i){cx.fillStyle='#e8eef4';cx.font='700 '+Math.max(10,11*k+1)+'px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.fillText(d.n,x,y+rad+14)}
+ });
+ for(const b of G.bubbles){
+  const d=G.regs[b.i].d,rad=nodeR(d,k)+16,x=d.x*k+Math.cos(b.a)*rad,y=d.y*k+Math.sin(b.a)*rad,pr=11+Math.sin(t*5+b.a)*1.5;
+  cx.fillStyle=col+'33';cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,pr,0,6.283);cx.fill();cx.stroke();
+  cx.fillStyle='#e8eef4';cx.font='600 11px "IBM Plex Mono",monospace';cx.textAlign='center';cx.fillText('+'+b.v,x,y+4);
+ }
+}
+function mapHit(ev){
+ const r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,k=W/1000;
+ if(G.mode==='out'&&G.phase==='run')for(let n=G.bubbles.length-1;n>=0;n--){
+  const b=G.bubbles[n],d=G.regs[b.i].d,rad=nodeR(d,k)+16,x=d.x*k+Math.cos(b.a)*rad,y=d.y*k+Math.sin(b.a)*rad;
+  if(Math.hypot(px-x,py-y)<18){G.dna+=b.v;G.bubbles.splice(n,1);renderAll();return{bubble:true}}
+ }
+ let best=-1,bd=1e9;G.regs.forEach((rg,i)=>{const dd=Math.hypot(px-rg.d.x*k,py-rg.d.y*k);if(dd<nodeR(rg.d,k)+8&&dd<bd){bd=dd;best=i}});
+ return{i:best};
+}
+cv.addEventListener('pointerdown',ev=>{
+ if(!G)return;const h=mapHit(ev);if(h.bubble||h.i<0)return;
+ if(G.phase==='pick')return launch(h.i);
+ G.sel=h.i;if(tab!=='reg')setTab('reg');else{lastPane='';renderPane()}
+});
+cv.addEventListener('pointermove',ev=>{if(G&&G.phase==='pick'){const h=mapHit(ev);hover=h.i==null?-1:h.i}});
+requestAnimationFrame(draw);
+
+/* ---------- title screen ---------- */
+const MODES={out:{n:'菌を広めて世界を変える',d:'感染経路と症状を進化させ、人類の治療研究より先に目標を達成する。'},res:{n:'世界を救う',d:'広がる脅威を相手に、検疫・病院・ワクチンで人類を守り、治療薬を完成させる。'}};
+UI.filt='すべて';UI.cus={name:'オリジナル菌',kind:'bact',goal:'kill',cl:'t',col:'#46d3c0',inf:3,sev:2,rec:2,route:2,stealth:1};
+const BUDGET=11;
+function renderTitle(){
+ const m=$('#modes');m.innerHTML=Object.keys(MODES).map(k=>'<button class="card mode" data-mode="'+k+'" aria-pressed="'+(UI.mode===k)+'"><b>'+MODES[k].n+'</b><small>'+MODES[k].d+'</small></button>').join('');
+ const card=(k,o)=>'<button class="card" data-org="'+k+'" style="--cc:'+o.col+'" aria-pressed="'+(UI.org===k)+'"><b><i></i>'+o.n+'</b><span class="tag">'+o.cat+' / '+(UI.mode==='out'?(o.goal==='kill'?'人類滅亡':'感染率'+Math.round(o.target*100)+'%で制覇'):'脅威')+'</span><small>'+(UI.mode==='out'?o.desc:o.desc.replace(/。.*$/,'。'))+'</small></button>';
+ const f=UI.filt;
+ let cards=Object.keys(ORGS).filter(k=>k!=='cus'&&(f==='すべて'||ORGS[k].cat===f)).map(k=>card(k,ORGS[k])).join('');
+ if(f==='すべて'||f==='自作')cards+='<button class="card" data-org="cus" style="--cc:'+UI.cus.col+'" aria-pressed="'+(UI.org==='cus')+'"><b><i></i>オリジナル菌をつくる</b><span class="tag">自作 / 自由設定</span><small>名前・性質・得意な気候を自分で決める。</small></button>';
+ if(UI.mode==='res'&&(f==='すべて'))cards+='<button class="card" data-org="rnd" aria-pressed="'+(UI.org==='rnd')+'"><b><i></i>おまかせ</b><span class="tag">どれが来るかわからない</span><small>ランダムな脅威が3つの地域から広がる。</small></button>';
+ $('#orgs').innerHTML=cards;
+ $('#chips').innerHTML=CATS.map(c=>'<button class="chip" data-filt="'+c+'" aria-pressed="'+(f===c)+'">'+c+'</button>').join('');
+ $('#orgTitle').textContent=UI.mode==='out'?'育てる菌を選ぶ':'立ち向かう相手を選ぶ';
+ $('#nameField').hidden=!(UI.mode==='out'||UI.org==='cus');
+ $('#creator').hidden=UI.org!=='cus';
+ $('#howto').innerHTML=UI.mode==='out'
+  ?'<li>最初に感染を広げる地域を地図から選ぶ。</li><li>泡をタップするとDNAポイントが手に入る。ポイントで感染経路・環境適応・耐性・症状を進化させる。</li><li>人類は異変に気づくと国境を封鎖し、治療薬の研究を進める。研究が100%になる前に目標を達成しよう。</li><li>発酵食品の菌やきのこは、死者を出さずに世界を覆い尽くす遊び方もできる。</li>'
+  :'<li>複数の地域で発生した脅威は、一定の日数ごとに変異して強くなる。</li><li>地域を選び、検疫・病院強化・ワクチン・消毒・国境封鎖に研究資金を使う。</li><li>治療薬の開発を進めて完成させ、世界人口の6割が失われる前に感染を収束させる。</li>';
+}
+function syncCreator(){
+ const c=UI.cus,used=['inf','sev','rec','route','stealth'].reduce((a,k)=>a+c[k],0);
+ for(const k of['inf','sev','rec','route','stealth']){$('#s_'+k).value=c[k];$('#o_'+k).textContent=c[k]}
+ $('#cLeft').textContent='残りポイント '+(BUDGET-used)+' / '+BUDGET;
+}
+$('#creator').addEventListener('input',e=>{
+ const el=e.target,k=el.dataset.k;if(!k)return;
+ if(el.type==='range'){
+  const others=['inf','sev','rec','route','stealth'].filter(x=>x!==k).reduce((a,x)=>a+UI.cus[x],0);
+  UI.cus[k]=Math.min(+el.value,BUDGET-others);
+ }else UI.cus[k]=el.value;
+ if(k==='col'){document.querySelector('[data-org="cus"]').style.setProperty('--cc',el.value)}
+ syncCreator();
+});
+$('#title').addEventListener('click',e=>{
+ const m=e.target.closest('[data-mode]'),o=e.target.closest('[data-org]'),f=e.target.closest('[data-filt]');
+ if(m){UI.mode=m.dataset.mode;if(UI.mode==='out'&&UI.org==='rnd')UI.org='bac';renderTitle()}
+ if(f){UI.filt=f.dataset.filt;renderTitle()}
+ if(o){UI.org=o.dataset.org;if(UI.org!=='cus'&&UI.org!=='rnd')$('#pname').value=ORGS[UI.org].n;if(UI.org==='cus')$('#pname').value=UI.cus.name;renderTitle();if(UI.org==='cus')syncCreator()}
+});
+$('#pname').addEventListener('input',e=>{if(UI.org==='cus')UI.cus.name=e.target.value});
+$('#goBtn').addEventListener('click',startGame);
+$('#againBtn').addEventListener('click',toTitle);
+$('#quitBtn').addEventListener('click',toTitle);
+function toTitle(){clearTimeout(timer);G=null;document.documentElement.style.setProperty('--acc','#46d3c0');$('#game').hidden=true;$('#end').hidden=true;$('#title').hidden=false;renderTitle()}
+
+/* ---------- input delegation ---------- */
+function onAct(e){
+ const el=e.target.closest('[data-act]');if(!el||!G||el.disabled)return;
+ const a=el.dataset.act;
+ if(a==='buy')buy(el.dataset.id);else if(a==='do')doAct(el.dataset.key);else if(a==='research')research();
+}
+$('#pane').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button===0){onAct(e);e.preventDefault()}});
+$('#pane').addEventListener('click',e=>{if(e.detail===0)onAct(e)});
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-speed]');if(s)return setSpeed(+s.dataset.speed);
+ const t=e.target.closest('[data-tab]');if(t)setTab(t.dataset.tab);
+});
+document.addEventListener('keydown',e=>{
+ if(!G||G.over||e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;
+ if(e.code==='Space'){e.preventDefault();setSpeed(G.speed?0:1)}
+});
+(function(){ // colonies on the title
+ const c=document.querySelector('.colonies'),cols=['#46d3c0','#e0b04a','#b48cf2','#ee4d7a'];let h='';
+ const spots=[[190,150,150],[40,60,80],[300,40,60],[310,260,110],[110,320,70],[250,370,40],[20,210,36]];
+ spots.forEach(([x,y,s],i)=>{const cc=cols[i%4];h+='<i style="left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px;background:radial-gradient(circle at 35% 35%,'+cc+'cc,'+cc+'22 70%,transparent 72%)"></i>'});
+ c.innerHTML=h;
+})();
+renderTitle();
+</script>
+
+
+<!-- =========================================================
+     追加機能パック（既存コード非改変）
+     1. ワンクリックのランダムモード
+     2. オリジナル・ストーリーモード（全3章）
+     ※既存の関数・処理は書き換えず、イベント追加と関数ラップで拡張
+========================================================= -->
+<style id="extra-mode-styles">
+  /* 追加モードのボタン */
+  .extra-mode-card { border-color:var(--acc); position:relative; }
+  .extra-mode-card .extra-label {
+    display:inline-block; width:max-content; padding:2px 8px; border-radius:99px;
+    color:var(--bg); background:var(--acc); font:700 10px var(--f-mono);
+  }
+  /* ストーリー選択パネル */
+  #storySelect {
+    position:fixed; inset:0; z-index:60; display:grid; place-items:center;
+    padding:18px; background:rgba(5,8,12,.88); overflow:auto;
+  }
+  #storySelect[hidden] { display:none; }
+  #storySelect .story-shell {
+    width:min(900px,100%); max-height:92vh; overflow:auto; padding:24px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    display:grid; gap:16px;
+  }
+  #storySelect h2 { margin:0; font:400 clamp(28px,5vw,42px)/1.2 var(--f-disp); color:var(--acc); }
+  #storySelect .story-intro { color:var(--mute); margin:0; }
+  #storySelect .story-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+  #storySelect .story-card {
+    text-align:left; display:grid; gap:8px; padding:16px; color:var(--ink);
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+  }
+  #storySelect .story-card:hover { border-color:var(--acc); }
+  #storySelect .story-card b { font-size:17px; }
+  #storySelect .story-card small { color:var(--mute); line-height:1.6; }
+  #storySelect .story-card .chapter { color:var(--acc); font:600 11px var(--f-mono); }
+  #storySelect .story-close { justify-self:end; background:none; border:1px solid var(--line); border-radius:7px; padding:8px 16px; }
+  /* ゲーム中のストーリー進行表示 */
+  #storyHud {
+    display:none; gap:6px; padding:10px 14px; border:1px solid var(--acc);
+    border-radius:9px; background:var(--panel); margin-bottom:2px;
+  }
+  #storyHud.active { display:grid; }
+  #storyHud strong { color:var(--acc); }
+  #storyHud p { margin:0; color:var(--mute); font-size:12.5px; }
+  #storyHud .story-progress { height:5px; border-radius:5px; overflow:hidden; background:var(--panel2); }
+  #storyHud .story-progress i { display:block; height:100%; width:0; background:var(--acc); transition:width .25s; }
+  @media(max-width:600px) {
+    #storySelect .story-shell { padding:17px; }
+  }
+</style>
+
+<div id="storySelect" hidden aria-modal="true" role="dialog" aria-labelledby="storySelectTitle">
+  <div class="story-shell">
+    <div>
+      <p class="tag">WORLD CULTURE PROJECT / STORY ARCHIVE</p>
+      <h2 id="storySelectTitle">世界培養計画：記録された3つの物語</h2>
+      <p class="story-intro">世界の危機に立ち向かう人類、そして人類の知らないところで広がる微生物。それぞれの視点から描かれる全3章の物語です。章を選ぶと、専用の導入とイベントが始まります。</p>
+    </div>
+    <div class="story-list" id="storyChapterList"></div>
+    <button type="button" class="story-close" id="storyClose">タイトルへ戻る</button>
+  </div>
+</div>
+
+<script id="extra-mode-script">
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------
+     A. 追加モードのデータ
+     章ごとに「舞台・主人公側の目的・物語イベント」を定義
+  --------------------------------------------------------- */
+  const STORY_CHAPTERS = [
+    {
+      id: 'chapter1',
+      label: 'CHAPTER 01',
+      title: '静かな異変',
+      subtitle: '最初の報告書',
+      description: '世界各地の病院で、原因不明の症状が報告され始めた。あなたは国際対策チームの一員として、感染の拡大を食い止めなければならない。',
+      briefing: '未知の細菌「灰色の雨」が複数地域で確認された。まずは被害を抑え、治療薬の完成まで時間を稼ごう。',
+      mode: 'res', org: 'vib', name: '灰色の雨',
+      events: [
+        [5, 'CHAPTER 01 / DAY 05', '各国から最初の感染報告が届いた。情報が少ない今こそ、地域ごとの状況を確認しよう。', 'warn'],
+        [15, 'CHAPTER 01 / DAY 15', '医療機関への負担が増している。研究チームは病原体の正体を突き止めようとしている。', 'bad'],
+        [30, 'CHAPTER 01 / DAY 30', '国際会議が開かれた。各国は協力を約束したが、治療薬の完成にはまだ時間が必要だ。', 'warn'],
+        [55, 'CHAPTER 01 / DAY 55', '研究チームから連絡。「有効な治療法の手がかりをつかんだ」。最後まで対策を続けよう。', 'good']
+      ],
+      objective: '世界人口の6割が失われる前に治療薬を完成させ、感染を収束させる。'
+    },
+    {
+      id: 'chapter2',
+      label: 'CHAPTER 02',
+      title: '見えない進化',
+      subtitle: '変異する脅威',
+      description: '対策が進む一方、病原体は少しずつ性質を変えていた。昨日まで有効だった対策が、明日も通用するとは限らない。',
+      briefing: '新たな病原体「黒曜」が出現。変異を繰り返す脅威に対し、限られた研究資金をどう使うかが鍵となる。',
+      mode: 'res', org: 'can', name: '黒曜',
+      events: [
+        [5, 'CHAPTER 02 / DAY 05', '病院内で感染が確認された。医療現場を守ることが、被害を抑える第一歩になる。', 'warn'],
+        [20, 'CHAPTER 02 / DAY 20', '病原体に最初の変異が確認された。研究者は「これまでの想定を見直す必要がある」と警告する。', 'bad'],
+        [40, 'CHAPTER 02 / DAY 40', '複数の国で対策方針が分かれ始めた。地域の状況を見極め、必要な場所へ資金を投入しよう。', 'warn'],
+        [70, 'CHAPTER 02 / DAY 70', '新しい治療薬の候補が見つかった。研究を止めず、完成まで持ち込もう。', 'good']
+      ],
+      objective: '変異を続ける病原体を抑え込み、世界人口の6割が失われる前に治療薬を完成させる。'
+    },
+    {
+      id: 'chapter3',
+      label: 'CHAPTER 03',
+      title: '培養皿の向こう側',
+      subtitle: 'もうひとつの視点',
+      description: '人類が危機を乗り越えた世界。その片隅で、小さな菌は静かに生き残っていた。今度は微生物の視点から、世界との関わり方を選ぶ。',
+      briefing: 'あなたは新種の酵母「黎明」。人類と争うのではなく、食文化や暮らしに溶け込みながら世界に居場所を築こう。',
+      mode: 'out', org: 'yea', name: '黎明',
+      events: [
+        [1, 'CHAPTER 03 / DAY 01', '培養皿の片隅で、小さな酵母が目を覚ました。最初の一歩を踏み出す地域を選ぼう。', 'good'],
+        [10, 'CHAPTER 03 / DAY 10', 'パン職人が不思議な酵母の働きに気づいた。まだ誰も、その可能性を知らない。', 'warn'],
+        [25, 'CHAPTER 03 / DAY 25', '新しい発酵食品が話題になり始めた。人々の暮らしに、少しずつ居場所が生まれている。', 'good'],
+        [50, 'CHAPTER 03 / DAY 50', '世界各地から問い合わせが届いている。広がり続けるためには、人類との共存が重要だ。', 'good']
+      ],
+      objective: '人類に大きな犠牲を出さず、酵母を世界に定着させる。'
+    }
+  ];
+
+  let activeStory = null;
+  let firedStoryEvents = new Set();
+  let originalStartGame = null;
+  let originalTick = null;
+  let originalEnd = null;
+
+  /* ---------------------------------------------------------
+     B. タイトル画面に追加ボタンを設置
+     既存の「モード」や「菌選択」のHTML生成処理には手を加えない
+  --------------------------------------------------------- */
+  const modeArea = document.getElementById('modes');
+  if (modeArea) {
+    modeArea.insertAdjacentHTML('beforeend', `
+      <button type="button" class="card mode extra-mode-card" id="randomModeButton">
+        <b>ランダムモード</b>
+        <span class="extra-label">ONE CLICK START</span>
+        <small>ゲームモード・微生物・開始地域を自動で決定。ボタン1回ですぐにゲーム開始。</small>
+      </button>
+      <button type="button" class="card mode extra-mode-card" id="storyModeButton">
+        <b>ストーリーモード</b>
+        <span class="extra-label">3 CHAPTERS</span>
+        <small>専用の導入ストーリーとイベントを楽しみながら、3つのシナリオに挑戦。</small>
+      </button>
+    `);
+  }
+
+  /* ストーリー進行HUDを既存ゲーム画面の上部に追加 */
+  const gameSection = document.getElementById('game');
+  const hud = gameSection && gameSection.querySelector('.hud');
+  if (hud) {
+    hud.insertAdjacentHTML('beforebegin', `
+      <section id="storyHud" aria-live="polite">
+        <strong id="storyHudTitle"></strong>
+        <p id="storyHudText"></p>
+        <div class="story-progress"><i id="storyHudProgress"></i></div>
+        <p id="storyHudObjective"></p>
+      </section>
+    `);
+  }
+
+  /* renderTitle() はタイトルへ戻る際にも呼ばれるため、
+     既存の描画後に追加ボタンが消えないよう再設置する */
+  function ensureExtraModeButtons() {
+    const area = document.getElementById('modes');
+    if (!area) return;
+    if (!document.getElementById('randomModeButton')) {
+      area.insertAdjacentHTML('beforeend', `
+        <button type="button" class="card mode extra-mode-card" id="randomModeButton">
+          <b>ランダムモード</b><span class="extra-label">ONE CLICK START</span>
+          <small>モード・微生物・開始地域を自動決定。ボタン1回ですぐにゲーム開始。</small>
+        </button>
+        <button type="button" class="card mode extra-mode-card" id="storyModeButton">
+          <b>ストーリーモード</b><span class="extra-label">3 CHAPTERS</span>
+          <small>専用の導入ストーリーとイベントを楽しみながら、3つのシナリオに挑戦。</small>
+        </button>
+      `);
+      document.getElementById('randomModeButton')?.addEventListener('click', startRandomMode);
+      document.getElementById('storyModeButton')?.addEventListener('click', openStorySelect);
+    }
+  }
+
+  const baseRenderTitle = window.renderTitle || renderTitle;
+  window.renderTitle = function () {
+    baseRenderTitle();
+    ensureExtraModeButtons();
+  };
+
+  /* ---------------------------------------------------------
+     C. ストーリー章選択画面
+  --------------------------------------------------------- */
+  const storySelect = document.getElementById('storySelect');
+  const chapterList = document.getElementById('storyChapterList');
+  const storyClose = document.getElementById('storyClose');
+
+  function renderStoryChapters() {
+    if (!chapterList) return;
+    chapterList.innerHTML = STORY_CHAPTERS.map(ch => `
+      <button type="button" class="story-card" data-story-chapter="${ch.id}">
+        <span class="chapter">${ch.label}</span>
+        <b>${ch.title}</b>
+        <span>${ch.subtitle}</span>
+        <small>${ch.description}</small>
+        <small><strong>目標：</strong>${ch.objective}</small>
+      </button>
+    `).join('');
+  }
+
+  function openStorySelect() {
+    renderStoryChapters();
+    if (storySelect) storySelect.hidden = false;
+  }
+
+  function closeStorySelect() {
+    if (storySelect) storySelect.hidden = true;
+  }
+
+  /* ---------------------------------------------------------
+     D. 既存の startGame をラップ
+     ランダム開始とストーリー開始の設定だけを追加する
+  --------------------------------------------------------- */
+  originalStartGame = window.startGame || startGame;
+  const baseStartGame = originalStartGame;
+
+  function startWithExtraMode() {
+    baseStartGame();
+    if (activeStory && window.G) {
+      updateStoryHud();
+      const first = activeStory.briefing;
+      if (typeof news === 'function') news(first, 'good');
+      const hint = document.getElementById('hint');
+      if (hint) hint.textContent = activeStory.title + '：' + activeStory.objective;
+    }
+  }
+
+  /* ランダムモード：モード・微生物・名前・開始地域を自動決定 */
+  function startRandomMode() {
+    closeStorySelect();
+    activeStory = null;
+    firedStoryEvents.clear();
+
+    const mode = Math.random() < 0.5 ? 'out' : 'res';
+    const candidates = Object.keys(ORGS).filter(id => id !== 'cus' && id !== 'rnd');
+    const selected = candidates[Math.floor(Math.random() * candidates.length)];
+
+    UI.mode = mode;
+    UI.org = selected;
+    const chosen = ORGS[selected];
+    document.getElementById('pname').value =
+      chosen.n + (Math.random() < 0.5 ? '・改' : 'X');
+
+    renderTitle();
+    startWithExtraMode();
+
+    /* 「菌を広める」側は最初の地域選択が必要なため、地域も自動選択 */
+    if (window.G && mode === 'out' && G.phase === 'pick') {
+      const startRegion = Math.floor(Math.random() * G.regs.length);
+      launch(startRegion);
+    }
+    /* 対策側は開始時に停止状態になるため、ランダムモードでは自動で進行 */
+    if (window.G && mode === 'res') {
+      setSpeed(1);
+      loop();
+    }
+  }
+
+  /* ---------------------------------------------------------
+     E. ストーリーモード開始
+  --------------------------------------------------------- */
+  function startStoryChapter(chapterId) {
+    const chapter = STORY_CHAPTERS.find(ch => ch.id === chapterId);
+    if (!chapter) return;
+
+    activeStory = chapter;
+    firedStoryEvents = new Set();
+    closeStorySelect();
+
+    UI.mode = chapter.mode;
+    UI.org = chapter.org;
+    document.getElementById('pname').value = chapter.name;
+    renderTitle();
+
+    startWithExtraMode();
+
+    /* 第3章は開始地域も物語上の導入として自動選択 */
+    if (window.G && chapter.mode === 'out' && G.phase === 'pick') {
+      const preferredRegion = chapter.id === 'chapter3' ? 8 : 0;
+      launch(preferredRegion);
+    }
+
+    /* 章の物語を読みながら遊べるよう、最初は通常速度で進行 */
+    if (window.G && chapter.mode === 'res') {
+      setSpeed(1);
+      loop();
+    }
+    updateStoryHud();
+  }
+
+  /* ---------------------------------------------------------
+     F. 物語イベントと進行状況
+     既存の tick() の前後に追加処理を挟む
+  --------------------------------------------------------- */
+  function updateStoryHud() {
+    const panel = document.getElementById('storyHud');
+    if (!panel) return;
+
+    if (!activeStory || !window.G) {
+      panel.classList.remove('active');
+      return;
+    }
+    panel.classList.add('active');
+    document.getElementById('storyHudTitle').textContent =
+      activeStory.label + ' — ' + activeStory.title;
+    document.getElementById('storyHudText').textContent =
+      activeStory.subtitle + '：' + activeStory.briefing;
+
+    let progress = 0;
+    if (G.mode === 'res') {
+      progress = Math.min(100, G.cure);
+    } else {
+      const total = totals();
+      const target = ORGS[G.org].target || 0.95;
+      progress = Math.min(100, ((total.I + total.R) / Math.max(total.alive, 1e-6)) / target * 100);
+    }
+    document.getElementById('storyHudProgress').style.width = progress + '%';
+    document.getElementById('storyHudObjective').textContent =
+      '今回の目標：' + activeStory.objective + '（進行度 ' + Math.floor(progress) + '%）';
+  }
+
+  originalTick = window.tick || tick;
+  const baseTick = originalTick;
+  window.tick = function () {
+    baseTick();
+    if (!activeStory || !window.G || G.over) return;
+
+    /* 日数に応じて専用イベントを一度ずつ発生させる */
+    activeStory.events.forEach(([day, title, message, kind], index) => {
+      const eventKey = activeStory.id + ':' + index;
+      if (G.day >= day && !firedStoryEvents.has(eventKey)) {
+        firedStoryEvents.add(eventKey);
+        news(title + ' — ' + message, kind);
+      }
+    });
+    updateStoryHud();
+  };
+
+  /* ---------------------------------------------------------
+     G. ストーリー終了時のメッセージを追加
+     元の勝敗判定・集計・終了処理はそのまま実行
+  --------------------------------------------------------- */
+  originalEnd = window.end || end;
+  const baseEnd = originalEnd;
+  window.end = function (win, title, body) {
+    if (activeStory) {
+      const ending = win
+        ? '物語の目標を達成した。記録は次の時代へ引き継がれる。'
+        : '今回の作戦は失敗に終わった。しかし、この記録は次の挑戦への手がかりになる。';
+      body += '<p><strong>' + activeStory.label + '「' + activeStory.title +
+        '」の結末：</strong>' + ending + '</p>';
+    }
+    return baseEnd(win, title, body);
+  };
+
+  /* ---------------------------------------------------------
+     H. ボタンイベント
+  --------------------------------------------------------- */
+  document.getElementById('randomModeButton')?.addEventListener('click', startRandomMode);
+  document.getElementById('storyModeButton')?.addEventListener('click', openStorySelect);
+  storyClose?.addEventListener('click', closeStorySelect);
+
+  chapterList?.addEventListener('click', event => {
+    const button = event.target.closest('[data-story-chapter]');
+    if (button) startStoryChapter(button.dataset.storyChapter);
+  });
+
+  storySelect?.addEventListener('click', event => {
+    if (event.target === storySelect) closeStorySelect();
+  });
+
+  /* 既存の「タイトルへ戻る」操作に合わせて追加表示をリセット */
+  document.getElementById('quitBtn')?.addEventListener('click', () => {
+    activeStory = null;
+    firedStoryEvents.clear();
+    document.getElementById('storyHud')?.classList.remove('active');
+  });
+  document.getElementById('againBtn')?.addEventListener('click', () => {
+    activeStory = null;
+    firedStoryEvents.clear();
+    document.getElementById('storyHud')?.classList.remove('active');
+  });
+
+  /* 初期状態のストーリー表示を隠す */
+  updateStoryHud();
+})();
+</script>
