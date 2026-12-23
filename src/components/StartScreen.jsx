@@ -14,7 +14,6 @@ export default function StartScreen({ onStart, onAchievements }) {
     <section id="title" className="start-screen">
       <Colonies />
       <div>
-        <p className="eyebrow">B班 / ゲーム開発プロジェクト</p>
         <h1>世界培養計画</h1>
         <p className="lead">小さな一滴から、世界をひとつの培養皿に変える。菌を育てて人類に挑むか、広がる脅威を食い止めるか。</p>
       </div>
