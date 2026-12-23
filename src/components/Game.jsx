@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  TICK_MS, chooseEvent, dateOf, fmt, goalProgress, humanProgress, incomeOf, reportedI, storyProgress, tick, totals, upkeepOf,
+  TICK_MS, chooseEvent, dateOf, fmt, goalProgress, humanProgress, incomeOf, reportedI, storyBalance, tick, totals, upkeepOf,
 } from '../game/engine.js';
 import MapCanvas from './MapCanvas.jsx';
 import SidePanel from './SidePanel.jsx';
@@ -114,15 +114,16 @@ function HelpModal({ G, onClose }) {
 function StoryHud({ G }) {
   const s = G.story;
   if (!s) return null;
-  const progress = storyProgress(G), date = dateOf(G);
-  return (
-    <section id="storyHud" className="active" aria-live="polite">
-      <strong>{s.label} — {s.title}{date ? '(' + date + ')' : ''}</strong>
-      <p>{s.subtitle}:{s.briefing}</p>
-      <div className="story-progress"><i style={{ width: progress + '%' }} /></div>
-      <p>今回の目標:{s.objective}(達成度 {Math.floor(progress)}%)</p>
-    </section>
-  );
+  const score=storyBalance(G), date=dateOf(G), t=totals(G);
+  return <section id="storyHud" className="active">
+    <strong>{s.label} — {s.title} {date || ''}</strong>
+    <div className="story-metrics"><span>目標：{s.objective}</span><span>残り {Math.max(0,G.cfg.maxDay-G.day)}日</span><span>死亡率 {(t.D/G.pop0*100).toFixed(3)}%</span></div>
+    <div className="balance-head"><span>戦況</span><b className={score<0?'negative':'positive'}>{score>0?'+':''}{score}%</b></div>
+    <div className="balance-track" role="meter" aria-label="戦況" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={score}><i style={{left:`${50+Math.min(0,score)/2}%`,width:`${Math.abs(score)/2}%`,background:score<0?'#d66d62':'#80bf91'}}/><em style={{left:`${50+score/2}%`}}/></div>
+    <div className="balance-labels"><span>敗北 −100%</span><span>0%</span><span>クリア 100%</span></div>
+    {s.extraStatus?.(G,t).map(x=><small key={x.label}>{x.label}：{Math.min(100,Math.floor(x.value*100))}%</small>)}
+    <details><summary>ストーリー・ヒント</summary><p>{s.briefing}</p></details>
+  </section>;
 }
 
 function Stat({ label, children, bar, tone }) {

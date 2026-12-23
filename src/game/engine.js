@@ -126,7 +126,7 @@ export function createGame({ mode, org, name, story = null }) {
     tr: { gen: 0, diag: 0, treat: 0, vacc: 0 }, alloc: { gen: 1, diag: 1, treat: 1, vacc: 1 },
     cap: { ...cfg.cap }, vaccEff: 1, treatEff: 1, drift: 0, boostUntil: 0, season: 1,
     peakI: 0, bubbles: [], news: [], pop0: regs.reduce((a, r) => a + r.d.pop, 0), mile: 0, econLow: 0, trustLow: 0, lastEvent: 0,
-    hint: '', end: null, event: null, eventQueue: [], story, firedEvents: new Set(), usedEvents: {},
+    responseDays: 0, hint: '', end: null, event: null, eventQueue: [], story, firedEvents: new Set(), usedEvents: {},
   };
   // 時代に存在しない研究は、最初から配分しない
   for (const t of TRACKS) if (G.cap[t.id] <= 0) G.alloc[t.id] = 0;
@@ -433,7 +433,7 @@ function checkEnd(G, t) {
     if (G.day > 8 && t.I < 1e-4 && t.S <= 0.01) return finish(G, false, '自然消滅', '感染者がいなくなり、' + G.name + 'は絶えてしまった。');
   } else {
     // ストーリーでは、史実の被害に並んでしまったら、その時点で歴史は繰り返される
-    if (G.story && t.D / G.pop0 >= (G.cfg.lossDead ?? RES_LOSS_DEAD)) return finish(G, false, '歴史は繰り返された', '死者は世界人口の' + pctText(t.D / G.pop0) + 'に達した。史実の被害に、追いついてしまった。');
+    if (G.story && t.D / G.pop0 >= (G.cfg.lossDead ?? RES_LOSS_DEAD)) return finish(G, false, '歴史は繰り返された', '死者は世界人口の' + pctText(t.D / G.pop0) + 'に達した。今回の死亡率上限に達した。');
     if (t.D / G.pop0 >= 0.6) return finish(G, false, '人類は力尽きた', '犠牲者が世界人口の6割を超えた。' + G.name + 'を止められなかった。');
     if (G.econLow >= 15) return finish(G, false, '経済が崩壊した', '対策を続ける体力を、社会が失った。物資も人も回らなくなった。');
     if (G.trustLow >= 15) return finish(G, false, '人々の信頼を失った', '誰も指示に従わなくなった。対策は機能しなくなった。');
@@ -442,9 +442,9 @@ function checkEnd(G, t) {
     const lossDead = G.cfg.lossDead ?? RES_LOSS_DEAD;
     if (G.day >= G.cfg.maxDay) {
       const rate = t.D / G.pop0, tail = '死者は世界人口の' + pctText(rate) + '。評価 ' + rankOf(rate, lossDead) + '。';
-      return rate < lossDead
+      return rate < lossDead && (!G.story?.extraGoal || G.story.extraGoal(G,t))
         ? finish(G, true, '感染症と共存する世界になった', G.name + 'は消えなかったが、社会は被害を抑え込んで日常を取り戻した。' + tail)
-        : finish(G, false, '流行が収まらなかった', G.name + 'は居座り続け、社会は消耗しきった。' + tail);
+        : finish(G, false, '目標未達成', '期限までにすべての目標を達成できなかった。' + tail);
     }
     // 史実の章は、期間の終わりまで成功判定を出さない(自然に燃え尽きただけで勝ちにしない)
     const early = !G.cfg.fixedLength;
@@ -463,6 +463,7 @@ function checkEnd(G, t) {
 export function tick(G) {
   const R = G.regs, out = G.mode === 'out', cfg = G.cfg;
   G.day++;
+  if (G.story && G.mode === "res" && G.regs.some(r => r.seen && (r.lock > 0 || r.hosp > 0 || r.q >= 0.3 || r.closed))) G.responseDays++;
   G.mods = G.mods.filter((m) => m.until > G.day);
   G.st = calcStats(G);
   const st = G.st;
@@ -486,7 +487,7 @@ export function tick(G) {
       const cl = r.d.cl, cf = clamp(st.cl[cl] + st.cb[cl], 0.15, 1.7);
       const qEff = Math.min(0.6, r.q * (1 + G.tr.diag / 200)); // 検疫の効き(検査が進むほど強いが、上限がある)
       const contain = (1 - qEff) * (1 - LOCK_EFF[r.lock] * comp) * (1 - (r.mask ? MASK_EFF * comp : 0));
-      const nI = Math.min(r.S, st.inf * cf * clamp(contain, 0.02, 1) * G.season * r.I / N * r.S * (G.cureDone ? 0.25 : 1));
+      const nI = Math.min(r.S, st.inf * (G.story?.id === "cholera" && G.waterSafe ? 0.45 : 1) * cf * clamp(contain, 0.02, 1) * G.season * r.I / N * r.S * (G.cureDone ? 0.25 : 1));
       const rv = r.I * Math.min(0.9, st.rec + treatRec(G, r) + (G.cureDone ? 0.2 : 0));
       const dt = Math.min(r.I - rv, r.I * st.sev * (1 - r.hosp * 0.2) * (1 - treatMort(G, r)));
       r.S -= nI; r.I += nI - rv - dt; r.R += rv; r.D += dt; newInf += nI; newDead += dt;
@@ -613,6 +614,21 @@ export function goalProgress(G) {
 export const humanProgress = (G) => (G.tr.treat + G.tr.vacc) / 2;
 
 /** ストーリーHUD用の進行度(0〜100) */
+export function storyBalance(G) {
+  if(G.end) return G.end.win ? 100 : -100;
+  if(!G.day) return 0;
+  const t=totals(G), limit=G.cfg.lossDead ?? RES_LOSS_DEAD;
+  const time=clamp(G.day/G.cfg.maxDay,0,1);
+  const death=clamp(t.D/G.pop0/limit,0,1);
+  let score;
+  if(G.mode==='out') score=100*(0.8*(t.I+t.R)/Math.max(t.alive,1e-6)/G.o.target-0.45*humanProgress(G)/100-0.5*death-0.35*time);
+  else {
+    const extra=G.story?.extraStatus?.(G,t) || [];
+    const missing=extra.length ? 1-extra.reduce((a,x)=>a+clamp(x.value,0,1),0)/extra.length : 0;
+    score=100*(time*(1-death)-death*.8-Math.min(.35,t.I/G.pop0*3)-.35*Math.max(G.econLow,G.trustLow)/15-.2*(1-Math.min(G.econ,G.trust)/100)-.4*time*missing);
+  }
+  return Math.round(clamp(score,-99,99));
+}
 export function storyProgress(G) {
   if (G.story?.progress) return clamp(G.story.progress(G, totals(G)) * 100, 0, 100);
   return goalProgress(G) * 100;

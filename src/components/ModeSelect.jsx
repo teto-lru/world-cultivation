@@ -156,7 +156,7 @@ export default function ModeSelect({ onPick, onBack, onPractice }) {
             <span className="mode-kicker">歴史を書き換える</span>
             <b>ストーリーモード</b>
             <div className="mode-more">
-              <p className="mode-tag">黒死病・スペイン風邪・新型コロナ、そして終章。</p>
+              <p className="mode-tag">史実6章と終章。順番に解放。</p>
               <p className="mode-note">史実の分岐点で、別の決断を選ぶ。</p>
               <div className="mode-meta"><span>難しさ <Pips n={3} /></span><span className="num">クリア {cleared} / {STORY_CHAPTERS.length}</span></div>
             </div>

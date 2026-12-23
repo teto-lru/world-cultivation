@@ -1,3 +1,4 @@
+import { chapterUnlocked, STORY_CHAPTERS } from './data/story.js';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { ORGS, buildFromMutant } from './data/organisms.js';
 import { RES_LOSS_DEAD, createGame, launch, pick, randomOrgIds, rankOf, rnd } from './game/engine.js';
@@ -107,7 +108,8 @@ export default function App() {
   };
 
   const pickChapter = (chapter) => {
-    if (chapter.lab) openLab(chapter); // 先に自分の菌をつくる
+    if (!chapterUnlocked(getProfile().chapters, chapter.id)) return;
+    if (chapter.lab) {setG(null);openLab(chapter);} // 先に自分の菌をつくる
     else startChapter(chapter);
   };
 
@@ -155,7 +157,7 @@ export default function App() {
       {!G && screen === 'achievements' && <Achievements onBack={() => setScreen('start')} />}
       {!G && screen === 'start' && !profile.tut?.asked && <TutorialAsk onAnswer={(isNew) => setTutorial({ asked: true, on: isNew })} />}
       {G && <Game key={gid} G={G} version={version} onChange={onChange} onQuit={quit} onCoachDone={coachDone} />}
-      {G && G.end && <EndModal end={G.end} result={result} onAgain={quit} />}
+      {G && G.end && <EndModal end={G.end} result={result} onAgain={G.story ? () => {quit();setStoryOpen(true);} : quit} onRetry={G.story ? () => pickChapter(G.story) : null} onNext={G.story && G.end.win && result && STORY_CHAPTERS[STORY_CHAPTERS.findIndex(c=>c.id===G.story.id)+1] ? () => {const next=STORY_CHAPTERS[STORY_CHAPTERS.findIndex(c=>c.id===G.story.id)+1];setG(null);pickChapter(next);} : null} />}
       {!G && storyOpen && <StorySelect onPick={pickChapter} onClose={() => setStoryOpen(false)} />}
     </div>
   );

@@ -37,11 +37,11 @@ const blackDeath = {
   era: '1347年', mode: 'res',
   description: '1347年、黒海の港町から、船がシチリアへ向かう。治療法も、病原体の知識もない。人々にできるのは、人の動きを止めることだけだった。',
   briefing: 'あなたは、地中海沿岸の都市国家の評議員。病の正体はわからない。船と人の動きを止められるのか、人々の不安をどう鎮めるのかが、被害を分ける。',
-  objective: '世界の死者を人口の15%未満に抑える。史実では、人口の2〜4割が失われたと推定されている。',
+  objective: '480日間、死亡率15%未満を維持。',
   opening: '黒海の港から来た船団が、シチリアの港に入ろうとしている。船員の多くが、すでに病に倒れていた。',
   setup: {
-    popFactor: 0.058, startDate: [1347, 10, 1], funds: 100, trust: 65, econ: 100, seeds: 0, seedRegions: [R.EU], seedAmount: 0.0006,
-    cap: { gen: 0, diag: 0, treat: 0, vacc: 0 }, ban: ['mask', 'test', 'vacc', 'quar', 'campaign'], resPace: 0, lossDead: 0.15, maxDay: 720, evolveRate: 0.2, season: false, noSevDrift: true, fixedLength: true, randomEvents: false,
+    popFactor: 0.058, startDate: [1347, 10, 1], funds: 150, trust: 80, econ: 100, seeds: 0, seedRegions: [R.EU], seedAmount: 0.0006,
+    cap: { gen: 0, diag: 0, treat: 0, vacc: 0 }, ban: ['mask', 'test', 'vacc', 'quar', 'campaign'], resPace: 0, lossDead: 0.15, maxDay: 480, evolveRate: 0.2, season: false, noSevDrift: true, fixedLength: true, randomEvents: false,
   },
   organism: () => pathogen({ id: 'plague', n: 'ペスト菌', col: '#7a5a3a', kind: 'bact', inf: 0.115, sev: SEV.plague, rec: 0.02, route: 0.32, aware: 0.9, cl: { t: 1, c: 0.7, h: 0.8, w: 1 }, cure: '(当時は治療法なし)' }),
   progress: (G, t) => 1 - (t.D / G.pop0) / 0.15,
@@ -53,7 +53,7 @@ const blackDeath = {
       { label: '入港を拒み、船を沖に留める', note: '初期の感染が半分に。信頼 -4、経済 -3', run: (G) => { const r = G.regs[R.EU]; const m = r.I * 0.5; r.I -= m; r.S += m; G.trust -= 4; G.econ -= 3; return '船は沖で足止めされた。'; } },
       { label: '入港を許す', historic: true, note: '史実の選択。船員の看病に人が集まる', run: (G) => { G.regs[R.EU].seen = true; return '船は港に入り、街に病が広がり始めた。'; } },
     ], '1347年10月、シチリア島のメッシーナに黒海方面から来た船団が着き、ペストが持ち込まれたとされる。') },
-    { day: 45, event: ev('「検疫」という考え方', '船と人を一定の期間、離して見張れば、病は広がりにくいのではないか。誰かがそう言い出した。', [
+    { day: 15, event: ev('「検疫」という考え方', '船と人を一定の期間、離して見張れば、病は広がりにくいのではないか。誰かがそう言い出した。', [
       { label: '港で、船と旅人を40日間待たせる', note: '検疫の施策が使えるようになる。経済 -3、信頼 -2', run: (G) => { G.cfg.ban = G.cfg.ban.filter((b) => b !== 'quar'); for (const r of G.regs) r.q = Math.max(r.q, 0.15); G.econ -= 3; G.trust -= 2; return '港で船が待たされるようになった。'; } },
       { label: '神の罰と考え、祈りを捧げる', historic: true, note: '史実の選択。信頼 +5', run: (G) => { G.trust += 5; return '人々は教会に集まり、祈った。'; } },
     ], '港で一定期間船を待たせる制度は、1377年のラグーザ(現ドゥブロヴニク)で整えられたとされる。流行から約30年後のことだ。') },
@@ -78,14 +78,14 @@ const spanishFlu = {
   era: '1918年', mode: 'res',
   description: '1918年。世界は戦争の最中だった。兵士は船と汽車で動き、検閲が報道を縛る。ウイルスという言葉も、まだ誰も知らない。',
   briefing: 'あなたは、連合国の保健行政の責任者。検査も、ワクチンも、特効薬もない。集会を止められるのか、戦争を優先するのかが、問われる。',
-  objective: '世界の死者を人口の1.5%未満に抑える。史実では、人口の2〜3%が亡くなったと推定されている。',
+  objective: '460日間、死亡率1.2%未満を維持。',
   opening: '米国の陸軍基地で、多くの兵士が高熱で倒れた。兵士たちは、まもなく欧州へ向かう予定だ。',
   setup: {
     popFactor: 0.234, startDate: [1918, 3, 4], funds: 110, trust: 70, econ: 100, seeds: 0, seedRegions: [R.NA], seedAmount: 0.0012,
-    cap: { gen: 25, diag: 10, treat: 20, vacc: 0 }, ban: ['test', 'vacc'], resPace: 0.22, lossDead: 0.015, maxDay: 460, evolveRate: 0.5, season: false, noSevDrift: true, fixedLength: true, randomEvents: false,
+    cap: { gen: 25, diag: 10, treat: 20, vacc: 0 }, ban: ['test', 'vacc'], resPace: 0.22, lossDead: 0.012, maxDay: 460, evolveRate: 0.5, season: false, noSevDrift: true, fixedLength: true, randomEvents: false,
   },
   organism: () => pathogen({ id: 'flu1918', n: '1918年のインフルエンザ', col: '#8a9a5b', kind: 'virus', inf: 0.17, sev: SEV.flu, rec: 0.05, route: 0.5, aware: 0.7, cl: { t: 1, c: 0.9, h: 0.5, w: 0.7 }, cure: '(当時は特効薬なし)' }),
-  progress: (G, t) => 1 - (t.D / G.pop0) / 0.015,
+  progress: (G, t) => 1 - (t.D / G.pop0) / 0.012,
   endText: (win, rate) => win
     ? '史実では、人口の2〜3%が亡くなったと推定される。この世界では' + pct(rate) + 'に収まった。集会を止める決断が、多くの命を救った。'
     : '被害は' + pct(rate) + 'に達した。歴史は、おおよそ史実の道をたどった。',
@@ -122,14 +122,14 @@ const covid = {
   era: '2019年', mode: 'res',
   description: '2019年12月。原因不明の肺炎が報告された。人は空を飛び、情報は一瞬で世界に広がる。だが、ワクチンはまだない。',
   briefing: 'あなたは、各国の対策を調整する立場にいる。研究は進むが、完成までには時間がかかる。規制と経済、そして人々の信頼を、どう両立させるのか。',
-  objective: '世界の死者を人口の0.06%未満に抑える。史実では、公式の集計で約0.09%、超過死亡を含む推計ではその数倍とされる。',
+  objective: '世界の死者を人口の0.0015%未満に抑える。史実では、公式の集計で約0.09%、超過死亡を含む推計ではその数倍とされる。',
   opening: '中国の都市で、原因不明の肺炎の患者が見つかった。市場との関連が疑われている。',
   setup: {
     popFactor: 1, startDate: [2019, 12, 1], funds: 130, trust: 70, econ: 100, seeds: 0, seedRegions: [R.CN], seedAmount: 0.0005,
-    cap: { gen: 100, diag: 100, treat: 35, vacc: 40 }, ban: [], resPace: 0.3, lossDead: 0.0006, maxDay: 800, evolveRate: 0.5, season: true, noSevDrift: true, fixedLength: true,
+    cap: { gen: 100, diag: 100, treat: 35, vacc: 40 }, ban: [], resPace: 0.3, lossDead: 0.000015, maxDay: 800, evolveRate: 0.5, season: true, noSevDrift: true, fixedLength: true,
   },
   organism: () => pathogen({ id: 'covid', n: '新型コロナウイルス', col: '#c0563f', kind: 'virus', inf: 0.2, sev: SEV.covid, rec: 0.06, route: 0.7, aware: 0.3, cl: { t: 1, c: 0.95, h: 0.8, w: 0.9 }, cure: 'ワクチンと治療薬' }),
-  progress: (G, t) => 1 - (t.D / G.pop0) / 0.0006,
+  progress: (G, t) => 1 - (t.D / G.pop0) / 0.000015,
   endText: (win, rate) => win
     ? '史実では、公式の集計だけでも約700万人が亡くなったとされる。この世界の死者は、人口の' + pct(rate) + 'にとどまった。'
     : '死者は人口の' + pct(rate) + 'に達した。社会は大きな傷を負い、歴史はおおよそ史実の道をたどった。',
@@ -191,4 +191,43 @@ const finale = {
   ],
 };
 
-export const STORY_CHAPTERS = [blackDeath, spanishFlu, covid, finale];
+// 新章: 史実を題材とした簡略化されたゲーム内シナリオ。
+const justinian = {
+  ...blackDeath, id: 'justinian', title: 'ユスティニアヌスのペスト', era: '541年', subtitle: '帝国を襲う疫病',
+  description: '交易都市を守る入門編。', briefing: '資金と信頼を守りながら対策を学ぼう。', opening: '東地中海で疫病が広がった。',
+  objective: '180日間、死亡率0.008%未満を維持し、感染確認地域で対策を累計30日実施。',
+  setup: {...blackDeath.setup, startDate:[541,7,1], funds:200, trust:90, maxDay:180, lossDead:.00008, seedAmount:0.0003, ban:['mask','test','vacc','campaign']},
+  organism: () => {const o=blackDeath.organism(); o.inf*=0.65; o.sev*=0.55; return o;},
+  extraGoal:G=>G.responseDays>=30,
+  extraStatus:G=>[{label:"対策実施",value:G.responseDays/30}],
+  progress:(G,t)=>1-t.D/G.pop0/.00008,
+  endText: (win,rate) => `帝国の記録：死亡率${pct(rate)}。`,
+  timeline: [
+    {day:0,event:ev('交易の港','港の混雑にどう対応する？',[{label:'混雑を避ける',note:'信頼 +3',run:G=>{G.trust+=3;return '港の混雑を減らした。';}},{label:'現状を維持',run:()=> '交易を続けた。'}],'541年に始まったペストの流行は東ローマ帝国にも及んだ。')},
+    {day:40,event:ev('市民の生活','生活支援を行う？',[{label:'支援する',note:'資金 -20、信頼 +8',run:G=>{G.funds=Math.max(0,G.funds-20);G.trust+=8;return '生活を支援した。';}},{label:'見送る',run:()=> '支援を見送った。'}])},
+    {day:100,event:ev('帝国の財政','財政を立て直そう。',[{label:'公共事業を支援',note:'経済 +8',run:G=>{G.econ+=8;return '経済を支えた。';}}])},
+  ],
+};
+const smallpox = {
+  id:'smallpox', title:'天然痘', era:'1796年', subtitle:'ワクチンの誕生', mode:'res', description:'種痘を普及させる。', briefing:'研究と接種を進めよう。', opening:'天然痘が流行している。',
+  objective:'360日以内に種痘を確立し、免疫獲得率80%以上、死亡率5%未満。',
+  setup:{...spanishFlu.setup,startDate:[1796,5,14],funds:160,trust:80,maxDay:360,lossDead:.05,cap:{gen:100,diag:0,treat:0,vacc:100},ban:['test','mask'],resPace:0.8},
+  organism:()=>pathogen({id:'smallpox',n:'天然痘ウイルス',col:'#a88b62',kind:'virus',inf:.09,sev:.001,rec:.04,route:.25,cl:{t:1,c:.8,h:.8,w:.8}}),
+  timeline:[{day:0,event:ev('種痘の研究','予防技術の研究を支援する？',[{label:'研究を支援',note:'資金 -20、研究 +70',run:G=>{G.funds-=20;G.tr.gen=70;G.tr.vacc=70;return '種痘の研究が進んだ。';}},{label:'慎重に進める',note:'研究 +55',run:G=>{G.tr.gen=55;G.tr.vacc=55;return '研究を開始した。';}}],'1796年、ジェンナーは種痘の実験を行った。')},{day:60,event:ev('接種の普及','住民に予防の意義を説明する。',[{label:'説明会を開く',note:'信頼 +8',run:G=>{G.trust+=8;return '理解が広がった。';}},{label:'見送る',run:()=> '普及を待つ。'}])}],
+  extraGoal:(G,t)=>G.tr.vacc>=100 && t.V/G.pop0>=.80,
+  extraStatus:(G,t)=>[{label:'種痘研究',value:G.tr.vacc/100},{label:'免疫獲得',value:t.V/G.pop0/.80}],
+};
+const cholera = {
+  id:'cholera',title:'コレラ',era:'1854年',subtitle:'汚染された水源',mode:'res',description:'感染源を調査し、水源を守る。',briefing:'調査イベントで水源を特定しよう。',opening:'ロンドンでコレラが流行した。',objective:'240日間、死亡率0.3%未満を維持し、水源の特定と衛生対策を完了し、感染確認地域で対策を累計30日実施。',
+  setup:{...spanishFlu.setup,startDate:[1854,8,31],seedRegions:[R.EU],funds:140,trust:75,maxDay:240,lossDead:.003,cap:{gen:0,diag:0,treat:0,vacc:0},ban:['mask','test','vacc'],resPace:0},
+  organism:()=>pathogen({id:'cholera',n:'コレラ菌',col:'#508d91',kind:'bact',inf:.12,sev:.002,rec:.06,route:.18,cl:{t:1,c:.8,h:.9,w:1}}),
+  timeline:[{day:10,event:ev('感染者の分布','患者の分布を調べる？',[{label:'地図で調査',note:'感染源を特定',run:G=>{G.waterFound=true;return '共通の水源が見つかった。';}},{label:'調査を延期',run:()=> '調査を延期した。'}],'1854年、ジョン・スノウは患者の分布と井戸の関係を調べた。')},{day:35,event:ev('水源の対策','安全な水を確保する？',[{label:'水源を調査し代替水を確保',note:'資金 -30、衛生対策完了',run:G=>{if(G.funds<30)return '資金不足。後日の再調査を待とう。';G.funds-=30;G.waterFound=true;G.waterSafe=true;return '安全な水を確保した。';}},{label:'見送る',run:()=> '対策を延期した。'}])},{day:100,event:ev('再調査','衛生対策を確認する。',[{label:'対策を完了する',note:'資金 -30（未完了の場合）',run:G=>{if(!G.waterSafe&&G.funds>=30){G.funds-=30;G.waterFound=true;G.waterSafe=true;}return G.waterSafe?'対策完了。':'資金不足。';}},{label:'現状維持',run:()=> '現状を維持した。'}])}],
+  extraGoal:G=>!!(G.waterFound&&G.waterSafe&&G.responseDays>=30),extraStatus:G=>[{label:'感染源の特定',value:Number(!!G.waterFound)},{label:'水源の衛生対策',value:Number(!!G.waterSafe)},{label:'対策実施',value:G.responseDays/30}],
+};
+// 既存IDはセーブ・実績との互換性のため維持。
+finale.setup={...finale.setup,maxDay:1200,lossDead:.01};
+finale.objective='1200日以内に定着率95%以上、死亡率1%未満。';
+finale.check=(G,t)=> t.D/G.pop0>=.01 || (G.day>=1200 && (t.I+t.R)/Math.max(t.alive,1e-6)<G.o.target) ? {win:false,title:'共存の目標を達成できなかった',body:'死亡率または期限の条件を満たせなかった。'} : null;
+export const STORY_CHAPTERS = [justinian, blackDeath, smallpox, cholera, spanishFlu, covid, finale].map((ch,i)=>({...ch,label:`CHAPTER 0${i+1}`,difficulty:i+1}));
+export function chapterUnlocked(chapters,id){const i=STORY_CHAPTERS.findIndex(c=>c.id===id);return i>=0 && (i===0 || !!chapters?.[id] || STORY_CHAPTERS.slice(0,i).every(c=>chapters?.[c.id]));}
+

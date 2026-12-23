@@ -89,7 +89,7 @@ export const ACHIEVEMENTS = [
   { id: 'story1', name: '港を閉ざした者', desc: 'ストーリー「黒死病」をクリアする', test: (p) => !!p.chapters.chapter1 },
   { id: 'story2', name: '集会を止めた者', desc: 'ストーリー「スペイン風邪」をクリアする', test: (p) => !!p.chapters.chapter2 },
   { id: 'story3', name: '変異株に備えた者', desc: 'ストーリー「新型コロナウイルス」をクリアする', test: (p) => !!p.chapters.chapter3 },
-  { id: 'story_all', name: '歴史の書き換え', desc: '3つの史実の章を、すべてクリアする', test: (p) => !!(p.chapters.chapter1 && p.chapters.chapter2 && p.chapters.chapter3) },
+  { id: 'story_all', name: '歴史の書き換え', desc: '黒死病・スペイン風邪・新型コロナの3章をクリアする', test: (p) => !!(p.chapters.chapter1 && p.chapters.chapter2 && p.chapters.chapter3) },
   { id: 'finale', name: '培養皿の向こう側', desc: '終章をクリアする', test: (p) => !!p.chapters.chapter4 },
   { id: 'lab_first', name: '研究員', desc: 'GENE LINKで、突然変異個体を初めてつくる', test: (p) => p.labMade >= 1 },
   { id: 'lab_s', name: '設計の達人', desc: 'GENE LINKで、総合評価90以上(ランクS)の菌をつくる', test: (p) => p.labBest >= 90 },

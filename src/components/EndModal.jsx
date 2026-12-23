@@ -1,7 +1,7 @@
 import { fmt } from '../game/engine.js';
 import { ACHIEVEMENTS, orgName } from '../data/progress.js';
 
-export default function EndModal({ end, result, onAgain }) {
+export default function EndModal({ end, result, onAgain, onRetry, onNext }) {
   const gained = result && (result.newOrgs.length || result.newAchievements.length);
   return (
     <div id="end" className={end.win ? 'win' : 'lose'}>
@@ -36,7 +36,9 @@ export default function EndModal({ end, result, onAgain }) {
           </div>
         ) : null}
 
-        <button type="button" className="go" onClick={onAgain}>もう一度あそぶ</button>
+        {onNext && <button type="button" className="go" onClick={onNext}>次の章へ</button>}
+        {onRetry && <button type="button" className="go" onClick={onRetry}>再挑戦</button>}
+        <button type="button" className="go" onClick={onAgain}>{onRetry ? "ストーリー選択へ" : "もう一度あそぶ"}</button>
       </div>
     </div>
   );
